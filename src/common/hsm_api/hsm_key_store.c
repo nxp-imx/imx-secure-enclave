@@ -150,28 +150,34 @@ hsm_err_t hsm_close_key_store_service(hsm_hdl_t key_store_hdl)
 hsm_err_t hsm_key_store_reprov_en(hsm_hdl_t session_hdl,
 				  op_key_store_reprov_en_args_t *args)
 {
-	hsm_err_t err = HSM_GENERAL_ERROR;
-	struct hsm_session_hdl_s *sess_ptr;
+	struct se_lib_service_hdl_s *se_lib_serv_ptr;
 	uint32_t rsp_code = SAB_NO_MESSAGE_RATING;
+	struct hsm_session_hdl_s *sess_ptr;
+	hsm_err_t err = HSM_GENERAL_ERROR;
+	struct plat_os_abs_hdl *phdl;
+	uint32_t mu_type;
 	uint32_t lib_err;
 
 	do {
 		if (!args)
 			break;
 
-		if (!session_hdl) {
-			err = HSM_UNKNOWN_HANDLE;
-			break;
-		}
-
 		sess_ptr = session_hdl_to_ptr(session_hdl);
-		if (!sess_ptr) {
-			err = HSM_UNKNOWN_HANDLE;
-			break;
+		if (sess_ptr) {
+			phdl = sess_ptr->phdl;
+			mu_type = sess_ptr->mu_type;
+		} else {
+			se_lib_serv_ptr = se_lib_serv_hdl_to_ptr(session_hdl);
+			if (!se_lib_serv_ptr || !se_lib_serv_ptr->phdl) {
+				err = HSM_UNKNOWN_HANDLE;
+				break;
+			}
+			phdl = se_lib_serv_ptr->phdl;
+			mu_type = se_lib_serv_ptr->mu_type;
 		}
 
-		lib_err = process_sab_msg(sess_ptr->phdl,
-					  sess_ptr->mu_type,
+		lib_err = process_sab_msg(phdl,
+					  mu_type,
 					  SAB_KEY_STORE_REPROV_EN_REQ,
 					  MT_SAB_KEY_STORE_REPROV_EN,
 					  (uint32_t)session_hdl,
@@ -182,7 +188,7 @@ hsm_err_t hsm_key_store_reprov_en(hsm_hdl_t session_hdl,
 		if (err != HSM_NO_ERROR)
 			break;
 
-		err = sab_rating_to_hsm_err(rsp_code, sess_ptr->phdl);
+		err = sab_rating_to_hsm_err(rsp_code, phdl);
 
 		if (err != HSM_NO_ERROR) {
 			se_err("HSM RSP Error: SAB_KEY_STORE_REPROV_EN_REQ [0x%x].\n",
