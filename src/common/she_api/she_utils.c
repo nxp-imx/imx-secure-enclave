@@ -13,6 +13,12 @@
 #include "sab_common_err.h"
 #include "se_lib_serv_intern.h"
 #include "plat_err_def.h"
+#include "se_symver.h"
+
+/* defines these; keep bare names (see se_symver.h) */
+#undef se_get_info
+#undef se_get_soc_info
+#undef get_perf_timer
 
 #define SHE_ERR_SUPPORT 0
 
@@ -325,3 +331,8 @@ uint32_t get_perf_timer(uint32_t session_hdl, struct time_frame *perf_time)
 
 	return PERF_SUCCESS;
 }
+
+/* per-library prefixed aliases */
+SE_ALIAS(se_get_info);
+SE_ALIAS(se_get_soc_info);
+SE_ALIAS(get_perf_timer);

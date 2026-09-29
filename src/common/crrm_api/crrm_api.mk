@@ -3,13 +3,13 @@
 #
 
 CRRM_API_SRC	+= \
-		$(PLAT_COMMON_PATH)/se_lib_service.o \
-		$(PLAT_COMMON_PATH)/hsm_api/hsm_utils.o \
-		$(PLAT_COMMON_PATH)/hsm_api/hsm_session.o \
-		$(PLAT_COMMON_PATH)/se_global_info.o \
-		$(PLAT_COMMON_PATH)/hsm_api/hsm_handle.o \
-		$(PLAT_COMMON_PATH)/hsm_api/hsm_dev_getinfo.o \
-		$(PLAT_COMMON_PATH)/hsm_api/hsm_get_info.o \
+		$(PLAT_COMMON_PATH)/se_lib_service.crrm.o \
+		$(PLAT_COMMON_PATH)/hsm_api/hsm_utils.crrm.o \
+		$(PLAT_COMMON_PATH)/hsm_api/hsm_session.crrm.o \
+		$(PLAT_COMMON_PATH)/se_global_info.crrm.o \
+		$(PLAT_COMMON_PATH)/hsm_api/hsm_handle.crrm.o \
+		$(PLAT_COMMON_PATH)/hsm_api/hsm_dev_getinfo.crrm.o \
+		$(PLAT_COMMON_PATH)/hsm_api/hsm_get_info.crrm.o \
 		$(PLAT_COMMON_PATH)/crrm_api/crrm_handle.o \
 
 ifneq (${MT_SAB_BOOT_MODE},0x0)

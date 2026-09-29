@@ -12,6 +12,11 @@
 
 #include "sab_process_msg.h"
 #include "se_lib_serv_intern.h"
+#include "se_symver.h"
+
+/* defines these; keep bare names (see se_symver.h) */
+#undef se_lib_open_service
+#undef se_lib_close_service
 
 static struct se_lib_service_hdl_s se_lib_services[SE_LIB_MAX_SERVICES] = {};
 
@@ -118,3 +123,7 @@ uint32_t se_lib_open_service(open_se_lib_serv_args_t *args, se_lib_hdl_t *se_lib
 
 	return err;
 }
+
+/* per-library prefixed aliases; the bare names stay exported */
+SE_ALIAS(se_lib_open_service);
+SE_ALIAS(se_lib_close_service);

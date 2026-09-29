@@ -1,0 +1,49 @@
+/* SPDX-License-Identifier: BSD-3-Clause */
+/*
+ * Copyright 2026 NXP
+ */
+
+/*
+ * Linker version script: keeps the public API families global and makes the
+ * internal symbols local.
+ */
+SE_1.0 {
+    global:
+        hsm_*;
+        she_*;
+        crrm_*;
+        prime_*;
+        nvm*;
+        set_nvmd_status_*;
+        get_nvmd_status*;
+        se_get_*;
+        se_lib_*_service;
+        add_she_session;
+        delete_she_session;
+        add_she_service;
+        delete_she_service;
+        populate_global_info;
+        is_global_info_populated;
+        set_global_info_flags;
+        get_global_info_flags;
+        show_global_info;
+        get_soc_id_str;
+        get_soc_rev_str;
+        get_soc_lf_str;
+        get_board_type_str;
+        get_perf_timer;
+        session_hdl_to_ptr;
+        service_hdl_to_ptr;
+        add_session;
+        delete_session;
+        add_service;
+        delete_service;
+        open_session;
+        get_session_handle;
+        decode_enc_data_tlv;
+        dump_firmware_log;
+        data_cache_clean;
+        get_v2x_version;
+    local:
+        *;
+};

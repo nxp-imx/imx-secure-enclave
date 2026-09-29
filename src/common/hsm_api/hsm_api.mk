@@ -3,10 +3,10 @@
 #
 
 HSM_API_SRC	+= \
-		$(PLAT_COMMON_PATH)/se_lib_service.o \
+		$(PLAT_COMMON_PATH)/se_lib_service.hsm.o \
 		$(PLAT_COMMON_PATH)/hsm_api/hsm_handle.o \
 		$(PLAT_COMMON_PATH)/hsm_api/hsm_utils.o \
-		$(PLAT_COMMON_PATH)/se_global_info.o \
+		$(PLAT_COMMON_PATH)/se_global_info.hsm.o \
 
 ifneq (${MT_SAB_SESSION},0x0)
 DEFINES		+=	-DHSM_SESSION

@@ -7,6 +7,7 @@
 #define SE_LIB_SERVICE_H
 
 #include <stdint.h>
+#include "se_symver.h"
 
 /**
  *  @defgroup group39 SE lib service

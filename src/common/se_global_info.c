@@ -7,6 +7,34 @@
 #include <string.h>
 
 #include "sab_msg_def.h"
+#include "se_symver.h"
+
+/* defines these; keep bare names (see se_symver.h) */
+#undef populate_global_info
+#undef is_global_info_populated
+#undef set_global_info_flags
+#undef get_global_info_flags
+#undef show_global_info
+#undef get_soc_id_str
+#undef get_soc_rev_str
+#undef get_soc_lf_str
+#undef get_board_type_str
+#undef se_get_board_type
+#undef se_get_chip_lifecycle
+#undef se_get_commit_id
+#undef se_get_fips_mode
+#undef se_get_lib_major_ver
+#undef se_get_lib_minor_ver
+#undef se_get_lib_newness_ver
+#undef se_get_lib_version
+#undef se_get_nvm_major_ver
+#undef se_get_nvm_minor_ver
+#undef se_get_nvm_newness_ver
+#undef se_get_nvm_version
+#undef se_get_soc_id
+#undef se_get_soc_rev
+#undef se_get_srk_revoke_bitmap
+
 #include "common/global_info.h"
 #include "internal/se_version.h"
 #include "plat_utils.h"
@@ -402,3 +430,29 @@ void show_global_info(void)
 	se_info("Build ID %s\n", se_get_commit_id());
 	se_info("-------------------------------------------------------\n");
 }
+
+/* per-library prefixed aliases; the bare names stay exported */
+SE_ALIAS(get_board_type_str);
+SE_ALIAS(get_global_info_flags);
+SE_ALIAS(get_soc_id_str);
+SE_ALIAS(get_soc_lf_str);
+SE_ALIAS(get_soc_rev_str);
+SE_ALIAS(is_global_info_populated);
+SE_ALIAS(populate_global_info);
+SE_ALIAS(se_get_board_type);
+SE_ALIAS(se_get_chip_lifecycle);
+SE_ALIAS(se_get_commit_id);
+SE_ALIAS(se_get_fips_mode);
+SE_ALIAS(se_get_lib_major_ver);
+SE_ALIAS(se_get_lib_minor_ver);
+SE_ALIAS(se_get_lib_newness_ver);
+SE_ALIAS(se_get_lib_version);
+SE_ALIAS(se_get_nvm_major_ver);
+SE_ALIAS(se_get_nvm_minor_ver);
+SE_ALIAS(se_get_nvm_newness_ver);
+SE_ALIAS(se_get_nvm_version);
+SE_ALIAS(se_get_soc_id);
+SE_ALIAS(se_get_soc_rev);
+SE_ALIAS(se_get_srk_revoke_bitmap);
+SE_ALIAS(set_global_info_flags);
+SE_ALIAS(show_global_info);

@@ -98,10 +98,14 @@ all_tools:= $(SE_TOOL)
 all_libs:= $(SHE_LIB) $(NVM_LIB) $(HSM_LIB) $(CRRM_LIB) $(PRIME_LIB)
 
 # Make targets, must need NVM-Daemon to run successfully.
-tests: | install_version build_tests  clean_ver_hfile
-tools: | install_version build_tools  clean_ver_hfile
-libs: | install_version build_libs clean_ver_hfile
-all: | install_version build_all clean_ver_hfile
+tests: | install_version build_tests
+	@$(MAKE) clean_ver_hfile
+tools: | install_version build_tools
+	@$(MAKE) clean_ver_hfile
+libs: | install_version build_libs
+	@$(MAKE) clean_ver_hfile
+all: | install_version build_all
+	@$(MAKE) clean_ver_hfile
 
 build_tests: $(all_tests) $(NVM_DAEMON)
 build_tools: $(all_tools) $(NVM_DAEMON)
@@ -111,6 +115,59 @@ build_all: $(all_libs) $(all_tests) $(NVM_DAEMON)
 .PHONY: all clean
 
 %.o: %.c
+	@echo "  HOSTCC  $<"
+	${CC} -c ${CFLAGS} ${GCOV_FLAGS} ${INCLUDE_PATHS} $< -o $@
+
+# se_global_info.c includes the generated version header. Order each
+# per-library object after the header is written, otherwise a parallel
+# build can compile one before it exists.
+$(PLAT_COMMON_PATH)/se_global_info.hsm.o \
+$(PLAT_COMMON_PATH)/se_global_info.she.o \
+$(PLAT_COMMON_PATH)/se_global_info.crrm.o: | install_version
+
+# Symbol export map (linker version script): keeps the public API families
+# global and makes the internal symbols local.
+SE_VERSION_SCRIPT := -Wl,--version-script=src/common/se_exports.map
+
+# Bind the calls a library makes to the common interfaces to its own definitions
+# at link time. Both libraries export those names, so a reference left to the
+# dynamic linker is answered by whichever library was loaded first. Functions
+# only: the common interfaces are all functions, and data semantics are unchanged.
+SE_SYMBOLIC := -Wl,-Bsymbolic-functions
+
+# Only the libraries that an application may load together need the symbol
+# isolation. The platform makefile opts its libraries in by setting these to
+# $(SE_SYMVER_FLAGS).
+SE_SYMVER_FLAGS = $(SE_VERSION_SCRIPT) $(SE_SYMBOLIC)
+HSM_LIB_SYMVER = $(if $(SE_SYMVER_HSM),$(SE_SYMVER_FLAGS),)
+SHE_LIB_SYMVER = $(if $(SE_SYMVER_SHE),$(SE_SYMVER_FLAGS),)
+
+# Per-library copies of the shared common objects that define the common
+# public symbols, each compiled with SE_DUAL_LIB set to that library's prefix
+# so the same source emits a unique prefixed strong alias per library (bare
+# name retained).
+SE_HSM_PREFIX = $(if $(SE_SYMVER_HSM),-DSE_DUAL_LIB=hsm_,)
+SE_SHE_PREFIX = $(if $(SE_SYMVER_SHE),-DSE_DUAL_LIB=she_,)
+
+%.hsm.o: %.c
+	@echo "  HOSTCC  $<"
+	${CC} -c ${CFLAGS} ${GCOV_FLAGS} ${INCLUDE_PATHS} $(SE_HSM_PREFIX) $< -o $@
+%.she.o: %.c
+	@echo "  HOSTCC  $<"
+	${CC} -c ${CFLAGS} ${GCOV_FLAGS} ${INCLUDE_PATHS} $(SE_SHE_PREFIX) $< -o $@
+%.crrm.o: %.c
+	@echo "  HOSTCC  $<"
+	${CC} -c ${CFLAGS} ${GCOV_FLAGS} ${INCLUDE_PATHS} $< -o $@
+
+# Per-library API objects need SE_DUAL_LIB set so internal references to the
+# common symbols resolve to this library's own copies (see se_symver.h).
+$(PLAT_COMMON_PATH)/hsm_api/%.o: $(PLAT_COMMON_PATH)/hsm_api/%.c
+	@echo "  HOSTCC  $<"
+	${CC} -c ${CFLAGS} ${GCOV_FLAGS} ${INCLUDE_PATHS} $(SE_HSM_PREFIX) $< -o $@
+$(PLAT_COMMON_PATH)/she_api/%.o: $(PLAT_COMMON_PATH)/she_api/%.c
+	@echo "  HOSTCC  $<"
+	${CC} -c ${CFLAGS} ${GCOV_FLAGS} ${INCLUDE_PATHS} $(SE_SHE_PREFIX) $< -o $@
+$(PLAT_COMMON_PATH)/crrm_api/%.o: $(PLAT_COMMON_PATH)/crrm_api/%.c
 	@echo "  HOSTCC  $<"
 	${CC} -c ${CFLAGS} ${GCOV_FLAGS} ${INCLUDE_PATHS} $< -o $@
 
@@ -133,7 +190,7 @@ $(SHE_LIB): $(SHE_LIB_OBJECTS)\
 	$(PLAT_COMMON_PATH)/sab_messaging.o \
 	$(PLAT_COMMON_PATH)/sab_common_err.o \
 	$(PLAT_PATH)/$(PLAT)_os_abs_linux.o
-	$(CC) -shared -Wl,-soname,$(SHE_LIB_MAJOR) -fPIC -o $@ $^
+	$(CC) -shared -Wl,-soname,$(SHE_LIB_MAJOR) $(SHE_LIB_SYMVER) -fPIC -o $@ $^
 
 # HSM lib
 $(HSM_LIB): $(HSM_LIB_OBJECTS) \
@@ -146,7 +203,7 @@ $(HSM_LIB): $(HSM_LIB_OBJECTS) \
 	$(PLAT_COMMON_PATH)/sab_messaging.o \
 	$(PLAT_COMMON_PATH)/sab_common_err.o \
 	$(PLAT_PATH)/$(PLAT)_os_abs_linux.o
-	$(CC) -shared -Wl,-soname,$(HSM_LIB_MAJOR) -fPIC -o $@ $^
+	$(CC) -shared -Wl,-soname,$(HSM_LIB_MAJOR) $(HSM_LIB_SYMVER) -fPIC -o $@ $^
 
 # CRRM lib
 $(CRRM_LIB): $(CRRM_LIB_OBJECTS) \
@@ -309,10 +366,14 @@ prime_doc: include/prime/prime.h
 
 install: libs tools
 	mkdir -p $(DESTDIR)$(LIBDIR) $(DESTDIR)$(INCLUDEDIR)
-	$(foreach i, $(filter-out $(HSM_LIB_NAME), $(LIB_NAMES)),\
+	$(foreach i, $(filter-out $(HSM_LIB_NAME) $(SHE_LIB_NAME), $(LIB_NAMES)),\
 		ln -s -f $(i).$(SO_EXT) $(i).so.$(MAJOR_VER); \
 		ln -s -f $(i).so.$(MAJOR_VER) $(i).so; \
 		cp -av --no-preserve=ownership "$(i).$(SO_EXT)" "$(i).so.$(MAJOR_VER)" "$(i).so" $(DESTDIR)$(LIBDIR);)
+	$(if $(SHE_LIB_NAME),\
+		ln -s -f $(SHE_LIB) $(SHE_LIB_MAJOR); \
+		ln -s -f $(SHE_LIB_MAJOR) $(SHE_LIB_NAME).so; \
+		cp -av --no-preserve=ownership "$(SHE_LIB)" "$(SHE_LIB_MAJOR)" "$(SHE_LIB_NAME).so" $(DESTDIR)$(LIBDIR);)
 	$(if $(HSM_LIB_NAME),\
 		ln -s -f $(HSM_LIB) $(HSM_LIB_MAJOR); \
 		ln -s -f $(HSM_LIB_MAJOR) $(HSM_LIB_NAME).so; \

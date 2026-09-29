@@ -10,6 +10,7 @@
 #include <stdint.h>
 
 #include "get_info.h"
+#include "se_symver.h"
 
 /**
  *  @defgroup group31 Global Info

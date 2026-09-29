@@ -3,8 +3,9 @@
 # Copyright 2021-2026 NXP
 #
 
-HSM_MAJOR_VER := 2
+HSM_MAJOR_VER := 3
 MINOR_VER := 0
+SE_SYMVER_HSM := 1
 
 CRRM_TEST := $(PLAT)_crrm_test
 HSM_TEST := $(PLAT)_hsm_test

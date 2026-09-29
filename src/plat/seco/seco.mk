@@ -4,8 +4,11 @@
 #
 
 MAJOR_VER := 0
+SHE_MAJOR_VER := 1
 MINOR_VER := 1
 COMPATIBLE_MACHINE ?= mx95-nxp-bsp
+
+SE_SYMVER_SHE := 1
 
 V2X_HSM_TEST := v2x_hsm_test
 V2X_SHE_TEST := v2x_she_test
@@ -14,12 +17,13 @@ HSM_LIB_NAME := lib_hsm
 NVM_LIB_NAME := lib_nvm
 
 SO_EXT := so.${MAJOR_VER}.${MINOR_VER}
+SHE_SO_EXT := so.${SHE_MAJOR_VER}.${MINOR_VER}
 NVM_LIB := $(NVM_LIB_NAME).$(SO_EXT)
 NVM_LIB_MAJOR := $(NVM_LIB_NAME).so.$(MAJOR_VER)
 HSM_LIB := $(HSM_LIB_NAME).$(SO_EXT)
 HSM_LIB_MAJOR := $(HSM_LIB_NAME).so.$(MAJOR_VER)
-SHE_LIB := $(SHE_LIB_NAME).$(SO_EXT)
-SHE_LIB_MAJOR := $(SHE_LIB_NAME).so.$(MAJOR_VER)
+SHE_LIB := $(SHE_LIB_NAME).$(SHE_SO_EXT)
+SHE_LIB_MAJOR := $(SHE_LIB_NAME).so.$(SHE_MAJOR_VER)
 
 ifeq ($(COMPATIBLE_MACHINE), mx94-nxp-bsp)
 include $(PLAT_COMMON_PATH)/prime_api/prime_api.mk
