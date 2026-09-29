@@ -16,6 +16,7 @@ Scope of the document:
 	2. How to Build
 	3. Installation steps
 	4. Testing Steps
+	4.1 Using ELE-HSM and V2X-SHE libraries in one process
 	5. Documentation
 	6. Licensing
 	7. Change Log
@@ -369,6 +370,39 @@ Table 5: Secure Enclave V2X PRIME Tests with their target Platform/IP
 | PRIME  |                                          |                   |
 +--------+------------------------------------------+-------------------+
 
+Table 6: Secure Enclave dual-library Test with its target Platform/IP
+-----------------------------------------------------------
+
++-----------------+------------+-------------------+
+|        IP       |  Platform  |       Test        |
++=================+============+===================+
+|  ELE + V2X-SHE  |   i.MX95   |   dual_lib_test   |
++-----------------+------------+-------------------+
+
+dual_lib_test runs the ELE-HSM and the V2X-SHE API sets with libele_hsm.so and
+lib_she.so loaded in one process. The two libraries are produced by different
+PLAT builds, so the install is run twice into the same directory, cleaning in
+between, and the test then has its own build target:
+
+	rm -rf export;make PLAT=ele clean; make clean;
+	make install;tree export;           // Compile and Install V2X artifacts
+	make clean;                         // Clean V2X specific compiled object files
+	make PLAT=ele install;tree export;  // Compile and Install ELE artifacts
+	make install_dual_test;tree export; // Compile and Install the dual-library test
+
+install_dual_test compiles the HSM side with -DPSA_COMPLIANT -DSE_DUAL_LIB=hsm_
+and the SHE side with -DSE_DUAL_LIB=she_, so each side keeps the profile of its
+library and its calls to the common interfaces bind to that library.
+
+Both NVM daemons must be running, the SHE one configured for SHE0:
+
+	systemctl start nvm_daemon;
+	nvmd_conf_setup.sh config_id=0xC8;
+	systemctl start nvm_daemon_v2x_she.service;
+	dual_lib_test;
+
+See section 4.1 for what using both libraries in one process requires.
+
 Note #3:
 - V2X-HSM test can not be supported on i.MX95 A0, as no support for SG MUs.
 - V2X-HSM test is partially supported on i.MX8DXL-DL2 board.
@@ -663,6 +697,154 @@ SECO: SECO-HSM + SECO-SHE: Tests Artifacts
 /usr/bin/seco_hsm_test                          (SECO-HSM test app)
 /usr/share/se/she_test_vectors/*                (SHE test vectors)
 
+4.1 Using ELE-HSM and V2X-SHE libraries in one process
+======================================================
+
+libele_hsm.so and lib_she.so can be loaded into the same process. Each library
+carries its own copy of the common public symbols and its own internal state,
+so neither binds to the other's definitions.
+
+Pre-requisites
+--------------
+
+- A platform with both IPs present, see Table 1. On i.MX95 ELE and V2X are both
+  available, so ELE-HSM and V2X-SHE can be used together.
+
+- Both libraries installed into the same directory, see Table 6 for the build
+  and install sequence.
+
+- One NVM daemon per IP, see Table 2. lib_she.so on SHE0 needs the V2X SHE
+  daemon started with config_id=0xC8, SHE1 uses config_id=0xC9.
+
+Separate source files for the HSM and the SHE calls
+---------------------------------------------------
+
+libele_hsm.so and lib_she.so build with different compilation flags, hence even
+for some common code, these two profiles give different definitions to some
+identically named public types and macros. For example: open_session_args_t and
+CHIP_UNIQUE_ID_SZ. A source file has one preprocessor state, so it can hold only
+one of the two layouts: including both public headers in one file compiles, but
+then passes a wrongly sized structure to one of the libraries.
+
+The application is therefore arranged as follows, which is how test/dual/ is
+built:
+
+	dual_hsm_side.c   // ELE-HSM calls
+	dual_she_side.c   // V2X-SHE calls
+	dual_lib_test.c   // Neutral application logic
+
+Each side is compiled with the profile of the library it calls, and only the
+final link names both libraries.
+
+This arrangement is used because:
+
+- Each side includes the official header unmodified, so the compiler checks
+  every call against the layout the library was built with. No copied or
+  hand-written structure definitions are needed, and nothing has to be kept in
+  step with a future header change.
+
+- The two sides expose only byte buffers and lengths, so the application file
+  declares no Secure Enclave type and needs neither profile. Adding a third
+  library later means adding a third side, not revisiting the application.
+
+test/dual/ is built this way and covers some of the API set, so it doubles as a
+reference for such applications.
+
+Selecting which library's copy of the common symbols is used
+------------------------------------------------------------
+
+What changes for an existing application
+
+An application that links one library only is not affected: the compile and link
+commands, the library dependencies and the SONAMEs are unchanged, and a binary
+built against an earlier release keeps working against this one without being
+rebuilt. The bare names stay exported, so nothing has to be renamed.
+
+An application that links both libraries needs no change either for the reported
+issue, because each library now resolves its own internal calls. The one case
+that needs a build change is a source file that calls one of the common
+interfaces in Table 7 and needs a specific library's value: compile that file
+with -DSE_DUAL_LIB=hsm_ or -DSE_DUAL_LIB=she_. Without it the file still builds
+and links, but the call is answered by whichever library the dynamic linker
+reached first.
+
+The ELE-HSM and V2X-SHE APIs are already distinct, so an application that uses
+only those needs no build change. The common interfaces listed in Table 7 are a
+different case: both libraries export them, so a bare call resolves to whichever
+library the dynamic linker reached first. This matters for the interfaces whose
+value is a property of the library rather than of the chip, that is the library
+and NVM versions, the commit id, the service handles and the global info; the
+SoC id, revision, lifecycle and board type are the same from either library.
+
+The recommended way is to build each source file with SE_DUAL_LIB set to the
+library that file works with, which redirects the common names to that library's
+copy. It is independent of the profile flag, so both appear on the HSM side:
+
+	$(CC) -c -DPSA_COMPLIANT -DSE_DUAL_LIB=hsm_ $(SE_INC) \
+		dual_hsm_side.c -o dual_hsm_side.o
+	$(CC) -c -DSE_DUAL_LIB=she_ $(SE_INC) \
+		dual_she_side.c -o dual_she_side.o
+	$(CC) dual_lib_test.c dual_hsm_side.o dual_she_side.o -o app \
+		-L$(SE_LIB_DIR) -lele_hsm -l_she -lpthread
+
+se_get_soc_id() then resolves to hsm_se_get_soc_id() in the first file and
+she_se_get_soc_id() in the second, so the ambiguous call cannot be written by
+accident. The option is opt in, so single library applications are unaffected.
+test/dual/ is built this way and prints both values.
+
+Table 7: Common interfaces and the per-library symbols they resolve to
+---------------------------------------------------------------------
+
+An application always calls the common interface. With SE_DUAL_LIB set, the
+compiler emits the symbol in the matching column instead, so the source is
+unchanged; the table is what to look for in a linker diagnostic or a symbol
+listing.
+
++--------------------------+------------------------------+------------------------------+
+|     Common interface     |      ELE-HSM interface       |      V2X-SHE interface       |
++==========================+==============================+==============================+
+| get_board_type_str       | hsm_get_board_type_str       | she_get_board_type_str       |
+| get_global_info_flags    | hsm_get_global_info_flags    | she_get_global_info_flags    |
+| get_perf_timer           | hsm_get_perf_timer           | she_get_perf_timer           |
+| get_soc_id_str           | hsm_get_soc_id_str           | she_get_soc_id_str           |
+| get_soc_lf_str           | hsm_get_soc_lf_str           | she_get_soc_lf_str           |
+| get_soc_rev_str          | hsm_get_soc_rev_str          | she_get_soc_rev_str          |
+| is_global_info_populated | hsm_is_global_info_populated | she_is_global_info_populated |
+| populate_global_info     | hsm_populate_global_info     | she_populate_global_info     |
+| se_get_board_type        | hsm_se_get_board_type        | she_se_get_board_type        |
+| se_get_chip_lifecycle    | hsm_se_get_chip_lifecycle    | she_se_get_chip_lifecycle    |
+| se_get_commit_id         | hsm_se_get_commit_id         | she_se_get_commit_id         |
+| se_get_fips_mode         | hsm_se_get_fips_mode         | she_se_get_fips_mode         |
+| se_get_info              | hsm_se_get_info              | she_se_get_info              |
+| se_get_lib_major_ver     | hsm_se_get_lib_major_ver     | she_se_get_lib_major_ver     |
+| se_get_lib_minor_ver     | hsm_se_get_lib_minor_ver     | she_se_get_lib_minor_ver     |
+| se_get_lib_newness_ver   | hsm_se_get_lib_newness_ver   | she_se_get_lib_newness_ver   |
+| se_get_lib_version       | hsm_se_get_lib_version       | she_se_get_lib_version       |
+| se_get_nvm_major_ver     | hsm_se_get_nvm_major_ver     | she_se_get_nvm_major_ver     |
+| se_get_nvm_minor_ver     | hsm_se_get_nvm_minor_ver     | she_se_get_nvm_minor_ver     |
+| se_get_nvm_newness_ver   | hsm_se_get_nvm_newness_ver   | she_se_get_nvm_newness_ver   |
+| se_get_nvm_version       | hsm_se_get_nvm_version       | she_se_get_nvm_version       |
+| se_get_soc_id            | hsm_se_get_soc_id            | she_se_get_soc_id            |
+| se_get_soc_info          | hsm_se_get_soc_info          | she_se_get_soc_info          |
+| se_get_soc_rev           | hsm_se_get_soc_rev           | she_se_get_soc_rev           |
+| se_get_srk_revoke_bitmap | hsm_se_get_srk_revoke_bitmap | she_se_get_srk_revoke_bitmap |
+| se_lib_close_service     | hsm_se_lib_close_service     | she_se_lib_close_service     |
+| se_lib_open_service      | hsm_se_lib_open_service      | she_se_lib_open_service      |
+| set_global_info_flags    | hsm_set_global_info_flags    | she_set_global_info_flags    |
+| show_global_info         | hsm_show_global_info         | she_show_global_info         |
++--------------------------+------------------------------+------------------------------+
+
+Note #11:
+- The libraries now export their documented API and the common interfaces above,
+  and keep their internal symbols local. An application that called an internal
+  symbol, for example plat_os_abs_* or sab_*, no longer links against them. The
+  documented API and the common interfaces are unaffected.
+- "hsm_api.h" and "she_api.h" must not be included in the same source file.
+- A handle, session or key identifier must not be passed from one library to the
+  other.
+- One library's NVM daemon does not serve the other.
+
+
 5. Documentation
 ================
 
@@ -672,7 +854,7 @@ Secure Enclave (HSM/SHE) APIs Documents:
 	https://github.com/nxp-imx/imx-secure-enclave/tree/lf-6.18.37_2.1.0/doc
 
 
-Table 6: NVM blob format compatibility details
+Table 8: NVM blob format compatibility details
 ----------------------------------------------
 
 +---------------------------+---------------------------------------+
@@ -708,7 +890,7 @@ Known Limitations
   NVM blob format compatibility issue:
    - While switching between LF releases, if the existing NVM blobs (containing
      persistent keys and data) used with an incompatible LF release, the blobs
-     will not get identified or parsed correctly. (see Table 6).
+     will not get identified or parsed correctly. (see Table 8).
    - In lf-6.18.20_2.0.0, added NVM blob format conversion logic to automatically
      detect the older blob format (version 1) and convert all the existing blobs
      to the latest (version 2) format, during first execution of NVM daemon.
