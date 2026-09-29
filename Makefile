@@ -427,3 +427,25 @@ install_version:
 
 clean_ver_hfile:
 	rm -f ${SE_VER_FILE}
+
+# The dual test must not inherit $(CFLAGS): it carries the platform DEFINES,
+# including -DPSA_COMPLIANT, which would force the PSA layout on the SHE side.
+DUAL_TEST_CFLAGS := -O1 -Werror -Wformat
+DUAL_TEST_INC := -Itest/dual -Iinclude -Iinclude/common -Iinclude/hsm -Iinclude/hsm/internal \
+	-Iinclude/she -Iinclude/she/internal -Iinclude/crrm -Iinclude/prime \
+	-Isrc/common/sab_msg/include
+
+# Dual-library test: the HSM and SHE sides are compiled separately because the
+# PSA and non-PSA headers define different layouts for the same type names.
+install_dual_test: test/dual/dual_lib_test.c test/dual/dual_hsm_side.c test/dual/dual_she_side.c test/dual/dual_lib_test.h
+	mkdir -p $(DESTDIR)$(BINDIR)
+	$(CC) -c $(DUAL_TEST_CFLAGS) $(GCOV_FLAGS) test/dual/dual_hsm_side.c \
+		-o test/dual/dual_hsm_side.o $(DUAL_TEST_INC) -DPSA_COMPLIANT \
+		-DSE_DUAL_LIB=hsm_
+	$(CC) -c $(DUAL_TEST_CFLAGS) $(GCOV_FLAGS) test/dual/dual_she_side.c \
+		-o test/dual/dual_she_side.o $(DUAL_TEST_INC) -DSE_DUAL_LIB=she_
+	$(CC) $(DUAL_TEST_CFLAGS) $(GCOV_FLAGS) test/dual/dual_lib_test.c \
+		test/dual/dual_hsm_side.o test/dual/dual_she_side.o \
+		-o $(DESTDIR)$(BINDIR)/dual_lib_test $(DUAL_TEST_INC) \
+		-L$(DESTDIR)$(LIBDIR) -lele_hsm -l_she -lpthread
+	rm -f test/dual/dual_hsm_side.o test/dual/dual_she_side.o
