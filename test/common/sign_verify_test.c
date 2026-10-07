@@ -616,8 +616,6 @@ out:
  *
  * skip_digest: when set, the DIGEST sub-tests (2 and 4) are skipped.
  * run_opaque:  when clear, the opaque-key sub-tests (3 and 4) are skipped.
- *              Opaque-key coverage is limited to the ML_DSA_SHA256 combos;
- *              all other algos exercise plaintext-key sub-tests only.
  */
 static uint8_t hsm_sign_verify_ml_dsa_combo_tests(hsm_hdl_t sess_hdl,
 						  hsm_hdl_t key_store_hdl,
@@ -675,7 +673,7 @@ void hsm_sign_verify_ml_dsa_tests(hsm_hdl_t sess_hdl,
 						  PERMITTED_ALGO_PURE_ML_DSA,
 						  HSM_SIGNATURE_SCHEME_PURE_ML_DSA,
 						  1,
-						  0,
+						  1,
 						  "KEY_ML_DSA_128 & PURE_ML_DSA");
 
 	ret |= hsm_sign_verify_ml_dsa_combo_tests(sess_hdl, key_store_hdl,
@@ -684,7 +682,7 @@ void hsm_sign_verify_ml_dsa_tests(hsm_hdl_t sess_hdl,
 						  PERMITTED_ALGO_PURE_ML_DSA,
 						  HSM_SIGNATURE_SCHEME_PURE_ML_DSA,
 						  1,
-						  0,
+						  1,
 						  "KEY_ML_DSA_192 & PURE_ML_DSA");
 
 	ret |= hsm_sign_verify_ml_dsa_combo_tests(sess_hdl, key_store_hdl,
@@ -693,7 +691,7 @@ void hsm_sign_verify_ml_dsa_tests(hsm_hdl_t sess_hdl,
 						  PERMITTED_ALGO_PURE_ML_DSA,
 						  HSM_SIGNATURE_SCHEME_PURE_ML_DSA,
 						  1,
-						  0,
+						  1,
 						  "KEY_ML_DSA_256 & PURE_ML_DSA");
 
 	ret |= hsm_sign_verify_ml_dsa_combo_tests(sess_hdl, key_store_hdl,
@@ -701,7 +699,7 @@ void hsm_sign_verify_ml_dsa_tests(hsm_hdl_t sess_hdl,
 						  HSM_KEY_SIZE_ML_DSA_128,
 						  PERMITTED_ALGO_ML_DSA_SHA256,
 						  HSM_SIGNATURE_SCHEME_ML_DSA_SHA256,
-						  0,
+						  1,
 						  1,
 						  "KEY_ML_DSA_128 & ML_DSA_SHA256");
 
@@ -710,7 +708,7 @@ void hsm_sign_verify_ml_dsa_tests(hsm_hdl_t sess_hdl,
 						  HSM_KEY_SIZE_ML_DSA_192,
 						  PERMITTED_ALGO_ML_DSA_SHA256,
 						  HSM_SIGNATURE_SCHEME_ML_DSA_SHA256,
-						  0,
+						  1,
 						  1,
 						  "KEY_ML_DSA_192 & ML_DSA_SHA256");
 
@@ -719,7 +717,7 @@ void hsm_sign_verify_ml_dsa_tests(hsm_hdl_t sess_hdl,
 						  HSM_KEY_SIZE_ML_DSA_256,
 						  PERMITTED_ALGO_ML_DSA_SHA256,
 						  HSM_SIGNATURE_SCHEME_ML_DSA_SHA256,
-						  0,
+						  1,
 						  1,
 						  "KEY_ML_DSA_256 & ML_DSA_SHA256");
 
@@ -728,8 +726,8 @@ void hsm_sign_verify_ml_dsa_tests(hsm_hdl_t sess_hdl,
 						  HSM_KEY_SIZE_ML_DSA_128,
 						  PERMITTED_ALGO_ML_DSA_SHA512,
 						  HSM_SIGNATURE_SCHEME_ML_DSA_SHA512,
-						  0,
-						  0,
+						  1,
+						  1,
 						  "KEY_ML_DSA_128 & ML_DSA_SHA512");
 
 	ret |= hsm_sign_verify_ml_dsa_combo_tests(sess_hdl, key_store_hdl,
@@ -737,8 +735,8 @@ void hsm_sign_verify_ml_dsa_tests(hsm_hdl_t sess_hdl,
 						  HSM_KEY_SIZE_ML_DSA_192,
 						  PERMITTED_ALGO_ML_DSA_SHA512,
 						  HSM_SIGNATURE_SCHEME_ML_DSA_SHA512,
-						  0,
-						  0,
+						  1,
+						  1,
 						  "KEY_ML_DSA_192 & ML_DSA_SHA512");
 
 	ret |= hsm_sign_verify_ml_dsa_combo_tests(sess_hdl, key_store_hdl,
@@ -746,8 +744,8 @@ void hsm_sign_verify_ml_dsa_tests(hsm_hdl_t sess_hdl,
 						  HSM_KEY_SIZE_ML_DSA_256,
 						  PERMITTED_ALGO_ML_DSA_SHA512,
 						  HSM_SIGNATURE_SCHEME_ML_DSA_SHA512,
-						  0,
-						  0,
+						  1,
+						  1,
 						  "KEY_ML_DSA_256 & ML_DSA_SHA512");
 
 	ret |= hsm_sign_verify_ml_dsa_combo_tests(sess_hdl, key_store_hdl,
@@ -755,8 +753,8 @@ void hsm_sign_verify_ml_dsa_tests(hsm_hdl_t sess_hdl,
 						  HSM_KEY_SIZE_ML_DSA_128,
 						  PERMITTED_ALGO_ML_DSA_SHA3_256,
 						  HSM_SIGNATURE_SCHEME_ML_DSA_SHA3_256,
-						  0,
-						  0,
+						  1,
+						  1,
 						  "KEY_ML_DSA_128 & ML_DSA_SHA3_256");
 
 	ret |= hsm_sign_verify_ml_dsa_combo_tests(sess_hdl, key_store_hdl,
@@ -764,8 +762,8 @@ void hsm_sign_verify_ml_dsa_tests(hsm_hdl_t sess_hdl,
 						  HSM_KEY_SIZE_ML_DSA_192,
 						  PERMITTED_ALGO_ML_DSA_SHA3_256,
 						  HSM_SIGNATURE_SCHEME_ML_DSA_SHA3_256,
-						  0,
-						  0,
+						  1,
+						  1,
 						  "KEY_ML_DSA_192 & ML_DSA_SHA3_256");
 
 	ret |= hsm_sign_verify_ml_dsa_combo_tests(sess_hdl, key_store_hdl,
@@ -773,8 +771,8 @@ void hsm_sign_verify_ml_dsa_tests(hsm_hdl_t sess_hdl,
 						  HSM_KEY_SIZE_ML_DSA_256,
 						  PERMITTED_ALGO_ML_DSA_SHA3_256,
 						  HSM_SIGNATURE_SCHEME_ML_DSA_SHA3_256,
-						  0,
-						  0,
+						  1,
+						  1,
 						  "KEY_ML_DSA_256 & ML_DSA_SHA3_256");
 
 	ret |= hsm_sign_verify_ml_dsa_combo_tests(sess_hdl, key_store_hdl,
@@ -782,8 +780,8 @@ void hsm_sign_verify_ml_dsa_tests(hsm_hdl_t sess_hdl,
 						  HSM_KEY_SIZE_ML_DSA_128,
 						  PERMITTED_ALGO_ML_DSA_SHA3_512,
 						  HSM_SIGNATURE_SCHEME_ML_DSA_SHA3_512,
-						  0,
-						  0,
+						  1,
+						  1,
 						  "KEY_ML_DSA_128 & ML_DSA_SHA3_512");
 
 	ret |= hsm_sign_verify_ml_dsa_combo_tests(sess_hdl, key_store_hdl,
@@ -791,8 +789,8 @@ void hsm_sign_verify_ml_dsa_tests(hsm_hdl_t sess_hdl,
 						  HSM_KEY_SIZE_ML_DSA_192,
 						  PERMITTED_ALGO_ML_DSA_SHA3_512,
 						  HSM_SIGNATURE_SCHEME_ML_DSA_SHA3_512,
-						  0,
-						  0,
+						  1,
+						  1,
 						  "KEY_ML_DSA_192 & ML_DSA_SHA3_512");
 
 	ret |= hsm_sign_verify_ml_dsa_combo_tests(sess_hdl, key_store_hdl,
@@ -800,8 +798,8 @@ void hsm_sign_verify_ml_dsa_tests(hsm_hdl_t sess_hdl,
 						  HSM_KEY_SIZE_ML_DSA_256,
 						  PERMITTED_ALGO_ML_DSA_SHA3_512,
 						  HSM_SIGNATURE_SCHEME_ML_DSA_SHA3_512,
-						  0,
-						  0,
+						  1,
+						  1,
 						  "KEY_ML_DSA_256 & ML_DSA_SHA3_512");
 
 	ret |= hsm_sign_verify_ml_dsa_combo_tests(sess_hdl, key_store_hdl,
@@ -809,8 +807,8 @@ void hsm_sign_verify_ml_dsa_tests(hsm_hdl_t sess_hdl,
 						  HSM_KEY_SIZE_ML_DSA_128,
 						  PERMITTED_ALGO_ML_DSA_SHAKE_256,
 						  HSM_SIGNATURE_SCHEME_ML_DSA_SHAKE_256,
-						  0,
-						  0,
+						  1,
+						  1,
 						  "KEY_ML_DSA_128 & ML_DSA_SHAKE_256");
 
 	ret |= hsm_sign_verify_ml_dsa_combo_tests(sess_hdl, key_store_hdl,
@@ -818,8 +816,8 @@ void hsm_sign_verify_ml_dsa_tests(hsm_hdl_t sess_hdl,
 						  HSM_KEY_SIZE_ML_DSA_192,
 						  PERMITTED_ALGO_ML_DSA_SHAKE_256,
 						  HSM_SIGNATURE_SCHEME_ML_DSA_SHAKE_256,
-						  0,
-						  0,
+						  1,
+						  1,
 						  "KEY_ML_DSA_192 & ML_DSA_SHAKE_256");
 
 	ret |= hsm_sign_verify_ml_dsa_combo_tests(sess_hdl, key_store_hdl,
@@ -827,8 +825,8 @@ void hsm_sign_verify_ml_dsa_tests(hsm_hdl_t sess_hdl,
 						  HSM_KEY_SIZE_ML_DSA_256,
 						  PERMITTED_ALGO_ML_DSA_SHAKE_256,
 						  HSM_SIGNATURE_SCHEME_ML_DSA_SHAKE_256,
-						  0,
-						  0,
+						  1,
+						  1,
 						  "KEY_ML_DSA_256 & ML_DSA_SHAKE_256");
 
 	if (ret == TEST_SUCCESS)
