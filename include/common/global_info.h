@@ -251,7 +251,8 @@ uint32_t se_get_info(uint32_t session_hdl,
  * Get SoC Info for Global Info setup
  */
 void se_get_soc_info(uint32_t session_hdl, uint16_t *soc_id,
-		     uint16_t *soc_rev, uint8_t *board_type);
+		     uint16_t *soc_rev, uint8_t *board_type,
+		     uint8_t *srk_revoke_bitmap);
 
 /**
  * Get Global Info flags

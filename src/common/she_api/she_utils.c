@@ -286,13 +286,15 @@ uint32_t se_get_info(uint32_t session_hdl, op_get_info_args_t *args)
 void se_get_soc_info(uint32_t session_hdl,
 		     uint16_t *soc_id,
 		     uint16_t *soc_rev,
-		     uint8_t *board_type)
+		     uint8_t *board_type,
+		     uint8_t *srk_revoke_bitmap)
 {
 	struct se_lib_service_hdl_s *se_lib_serv_ptr;
 	struct plat_os_abs_hdl *phdl = NULL;
 	struct she_session_hdl_s *s_ptr;
 	uint32_t ret;
 
+	/* SHE has no SRK revoke status, hence do not update srk_revoke_bitmap */
 	s_ptr = she_session_hdl_to_ptr(session_hdl);
 	if (s_ptr) {
 		phdl = s_ptr->phdl;

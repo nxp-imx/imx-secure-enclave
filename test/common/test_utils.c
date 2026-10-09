@@ -245,22 +245,30 @@ static void print_u8_binary(uint8_t value)
 		printf("%d", (value >> i) & 1);
 }
 
-const char *se_get_srk_revoke_status_str(uint8_t status)
-{
-	if (!status)
-		return "None";
+#define SRK_REVOKE_NUM			4
+#define SRK_REVOKE_STATUS_STR_SZ	32
 
-	switch (status) {
-	case BIT(0): return "SRK0";
-	case BIT(1): return "SRK1";
-	case BIT(2): return "SRK2";
-	case BIT(3): return "SRK3";
-	default: return "Unknown";
+static void se_get_srk_revoke_status_str(uint8_t status, char *str,
+					 uint8_t size)
+{
+	int len = 0;
+	uint8_t i;
+
+	for (i = 0; i < SRK_REVOKE_NUM; i++) {
+		if (!(status & BIT(i)))
+			continue;
+
+		len += snprintf(str + len, size - len,
+				len ? ", SRK%u" : "SRK%u", i);
 	}
+
+	if (!len)
+		snprintf(str, size, "None");
 }
 
 void print_global_info(void)
 {
+	char srk_str[SRK_REVOKE_STATUS_STR_SZ];
 	uint8_t status;
 
 	printf("-----------------------------------------------------------\n");
@@ -275,9 +283,10 @@ void print_global_info(void)
 	printf("LIB Version: %s\n", se_get_lib_version());
 	printf("NVM Version: %s\n", se_get_nvm_version());
 	status = se_get_srk_revoke_bitmap();
+	se_get_srk_revoke_status_str(status, srk_str, sizeof(srk_str));
 	printf("SRK Revoke Status Bitmap: ");
 	print_u8_binary(status);
-	printf(" (%s)\n", se_get_srk_revoke_status_str(status));
+	printf(" (%s)\n", srk_str);
 	printf("Build ID: %s\n", se_get_commit_id());
 	printf("-----------------------------------------------------------\n");
 }

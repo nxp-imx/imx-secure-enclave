@@ -268,7 +268,8 @@ void populate_global_info(uint32_t session_hdl)
 	se_get_soc_info(session_hdl,
 			&global_info.soc_id,
 			&global_info.soc_rev,
-			&global_info.board_type);
+			&global_info.board_type,
+			&global_info.se_srk_revok_bit_map);
 #ifdef PSA_COMPLIANT
 	if ((global_info.soc_id & SOC_MASK_IMX94) == SOC_IMX94 ||
 	    global_info.soc_id == SOC_IMX937 ||
