@@ -198,6 +198,10 @@
 #include "sab_key_derivation.h"
 #endif
 
+#if MT_SAB_INJECT_ENTROPY
+#include "sab_inject_entropy.h"
+#endif
+
 #if MT_SAB_SESSION
 #include "sab_session.h"
 #endif
@@ -924,6 +928,15 @@ static  int init_proc_sab_hsm_msg_engine(msg_type_t msg_type,
 			ret = add_sab_msg_handler(msg_id, MT_SAB_KEY_DERIVATION,
 						  prepare_msg_key_derivation,
 						  proc_msg_rsp_key_derivation);
+		}
+		break;
+#endif
+#if MT_SAB_INJECT_ENTROPY
+	case SAB_RNG_INJECT_ENTROPY_REQ:
+		if (msg_type == MT_SAB_INJECT_ENTROPY) {
+			ret = add_sab_msg_handler(msg_id, MT_SAB_INJECT_ENTROPY,
+						  prepare_msg_inject_entropy,
+						  proc_msg_rsp_inject_entropy);
 		}
 		break;
 #endif

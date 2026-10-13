@@ -411,6 +411,12 @@ SAB_MSG_SRC	+= \
 		$(PLAT_COMMON_PATH)/sab_msg/sab_key_derivation.o
 endif
 
+ifneq (${MT_SAB_INJECT_ENTROPY},0x0)
+DEFINES		+=	-DMT_SAB_INJECT_ENTROPY=${MT_SAB_INJECT_ENTROPY}
+SAB_MSG_SRC	+= \
+		$(PLAT_COMMON_PATH)/sab_msg/sab_inject_entropy.o
+endif
+
 ifneq (${MT_SAB_SHARED_BUF},0x0)
 DEFINES		+=	-DMT_SAB_SHARED_BUF=${MT_SAB_SHARED_BUF}
 SHE_SAB_MSG_SRC	+= \

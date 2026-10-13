@@ -293,6 +293,12 @@ HSM_API_SRC	+= \
 		$(PLAT_COMMON_PATH)/hsm_api/hsm_key_derivation.o
 endif
 
+ifneq (${MT_SAB_INJECT_ENTROPY},0x0)
+DEFINES		+=	-DHSM_INJECT_ENTROPY
+HSM_API_SRC	+= \
+		$(PLAT_COMMON_PATH)/hsm_api/hsm_inject_entropy.o
+endif
+
 ifneq (${MT_SAB_DEV_ATTEST},0x0)
 DEFINES		+=	-DHSM_DEV_ATTEST
 HSM_API_SRC	+= \
