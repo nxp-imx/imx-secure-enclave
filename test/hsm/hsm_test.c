@@ -841,6 +841,9 @@ int execute_hsm_tests(uint32_t key_store_id)
 {
 	op_get_random_args_t rng_get_random_args = {0};
 	hsm_err_t err = 0;
+#ifdef PSA_COMPLIANT
+	uint8_t ret;
+#endif
 
 	/* If Data storage test is ran first, it will work
 	 * successfully even for 300 bytes.
@@ -854,6 +857,16 @@ int execute_hsm_tests(uint32_t key_store_id)
 	err = do_rng_test(hsm_session_hdl);
 	if (err)
 		printf("Error[0x%x]: RNG test Failed.\n", err);
+#endif
+#ifdef PSA_COMPLIANT
+	if ((se_get_soc_id() == SOC_IMX95 && se_get_soc_rev() > SOC_REV_B0) ||
+	    ((se_get_soc_id() & SOC_MASK_IMX94) == SOC_IMX94 &&
+	      se_get_soc_rev() >= SOC_REV_A1) || se_get_soc_id() == SOC_IMX952 ||
+	    se_get_soc_id() == SOC_IMX937) {
+		ret = test_inject_entropy(hsm_session_hdl);
+		if (ret != TEST_SUCCESS)
+			printf("Error[0x%x]: Inject Entropy test Failed.\n", ret);
+	}
 #endif
 #ifndef PSA_COMPLIANT
 	public_key_test(hsm_session_hdl);
