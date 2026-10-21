@@ -928,6 +928,7 @@ int main(int argc, char *argv[])
 	hsm_err_t err;
 #ifdef PSA_COMPLIANT
 	hsm_storage_status_t storage_status;
+	uint8_t ret;
 
 	err = hsm_get_storage_status(0x0, HSM1, &storage_status);
 	if (err == HSM_NO_ERROR)
@@ -1001,6 +1002,10 @@ int main(int argc, char *argv[])
 
 	get_device_info(hsm_session_hdl);
 	perform_dev_attestation(hsm_session_hdl);
+#ifdef PSA_COMPLIANT
+	ret = test_get_fw_version(hsm_session_hdl);
+	printf("test_get_fw_version ret:0x%x\n", ret);
+#endif
 	/* To test this api, customised firmware is used.
 	 * Hence commenting this test.
 	 */

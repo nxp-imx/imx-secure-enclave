@@ -137,6 +137,10 @@ void pub_key_attest_test(hsm_hdl_t key_store_hdl, hsm_hdl_t key_mgmt_hdl);
 
 void get_device_info(hsm_hdl_t sess_hdl);
 void dev_get_info(hsm_hdl_t sess_hdl);
+#ifdef PSA_COMPLIANT
+uint8_t test_get_fw_version(hsm_hdl_t sess_hdl);
+void print_fw_version(op_get_fw_version_args_t *args);
+#endif
 void write_fuse(hsm_hdl_t sess_hdl);
 void perform_dev_attestation(hsm_hdl_t sess_hdl);
 void lc_update_info(hsm_hdl_t sess_hdl, hsm_lc_new_state_t state);
