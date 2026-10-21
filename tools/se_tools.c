@@ -43,6 +43,7 @@ void se_tools_usage(void)
 #ifdef PSA_COMPLIANT
 	printf("\n-t or --dev-attest: attest the device & show device-attested info.\n");
 	printf("-e or --get-event: show list of active events.\n");
+	printf("-v or --fw-version: show EdgeLock Secure Enclave FW version.\n");
 	printf("-g or --gen-ele-key-blob: Generate blob for <\"%s\"/\"%s\">.",
 	       GEN_ELE_KEY_BLOB_TYPE_DEK, GEN_ELE_KEY_BLOB_TYPE_OTFAD);
 	printf("\n\t DEK: Mandatory input:");
@@ -286,6 +287,19 @@ rng_exit:
 		}
 		printf("Checking for HSM events...\n\n");
 		err = print_hsm_get_event(&hsm_get_event_args);
+		return 0;
+	}
+
+	if ((strcmp("--fw-version", optarg[1]) == 0 || strcmp("-v", optarg[1]) == 0)) {
+		op_get_fw_version_args_t fw_version_args = {0};
+
+		err = hsm_get_fw_version(se_lib_serv_hdl, &fw_version_args);
+		if (err != HSM_NO_ERROR) {
+			printf("hsm_get_fw_version failed err:0x%x\n", err);
+			return 0;
+		}
+
+		print_fw_version(&fw_version_args);
 		return 0;
 	}
 

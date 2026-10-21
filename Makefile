@@ -261,6 +261,7 @@ SE_TOOL_OBJ= tools/se_tools.c \
 
 ifeq (${PLAT},ele)
 SE_TOOL_OBJ += test/common/test_commit.c
+SE_TOOL_OBJ += test/common/test_get_fw_version.c
 endif
 
 PRIME_TEST_OBJ= test/prime/*.c
