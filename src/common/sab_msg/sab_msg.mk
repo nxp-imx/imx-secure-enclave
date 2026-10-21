@@ -114,6 +114,12 @@ SAB_MSG_SRC	+= \
 		$(PLAT_COMMON_PATH)/sab_msg/sab_get_event.o
 endif
 
+ifneq (${MT_SAB_GET_FW_VERSION},0x0)
+DEFINES		+=	-DMT_SAB_GET_FW_VERSION=${MT_SAB_GET_FW_VERSION}
+SAB_MSG_SRC	+= \
+		$(PLAT_COMMON_PATH)/sab_msg/sab_get_fw_version.o
+endif
+
 ifneq (${MT_SAB_GEN_ELE_KEY_BLOB},0x0)
 DEFINES		+=	-DMT_SAB_GEN_ELE_KEY_BLOB=${MT_SAB_GEN_ELE_KEY_BLOB}
 SAB_MSG_SRC	+= \

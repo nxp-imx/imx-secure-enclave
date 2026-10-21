@@ -14,6 +14,10 @@
 #include "sab_get_event.h"
 #endif
 
+#if MT_SAB_GET_FW_VERSION
+#include "sab_get_fw_version.h"
+#endif
+
 #if MT_SAB_GEN_ELE_KEY_BLOB
 #include "sab_gen_ele_key_blob.h"
 #endif
@@ -267,6 +271,15 @@ static int init_proc_sab_base_msg_engine(msg_type_t msg_type,
 				ret = add_sab_msg_handler(msg_id, MT_SAB_GET_EVENT,
 							  prepare_msg_get_event,
 							  proc_msg_rsp_get_event);
+			}
+			break;
+#endif
+#if MT_SAB_GET_FW_VERSION
+		case ROM_GET_FW_VERSION_REQ:
+			if (msg_type == MT_SAB_GET_FW_VERSION) {
+				ret = add_sab_msg_handler(msg_id, MT_SAB_GET_FW_VERSION,
+							  prepare_msg_get_fw_version,
+							  proc_msg_rsp_get_fw_version);
 			}
 			break;
 #endif

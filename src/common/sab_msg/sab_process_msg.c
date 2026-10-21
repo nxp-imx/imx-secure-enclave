@@ -110,6 +110,7 @@ static uint8_t err_handling_v2_support(uint8_t msg_type, uint8_t msg_id)
 		if (msg_id == ROM_DEV_GETINFO_REQ ||
 		    msg_id == ROM_DEV_WRITE_FUSE_REQ ||
 		    msg_id == ROM_DEV_GET_EVENT ||
+		    msg_id == ROM_GET_FW_VERSION_REQ ||
 		    msg_id == ROM_BLOB_UNBLOB_REQ ||
 		    msg_id == ROM_COMMIT_MSG_REQ ||
 		    msg_id == ROM_GEN_ELE_KEY_BLOB_REQ ||

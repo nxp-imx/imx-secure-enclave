@@ -126,6 +126,7 @@
 #define ROM_DEBUG_DUMP_MSG_SZ                   0x01u
 #define ROM_DEBUG_DUMP_REQ                      0x21u
 #define ROM_DEV_FWD_LC_UPDATE                   0x95u
+#define ROM_GET_FW_VERSION_REQ			0x9Du
 #define ROM_DEV_RET_LC_UPDATE                   0xA0u
 #define ROM_DEV_GET_EVENT			0xA2u
 #define ROM_COMMIT_MSG_REQ			0xA8u

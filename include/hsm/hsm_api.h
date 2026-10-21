@@ -77,6 +77,8 @@ extern "C" {
 
 #include "internal/hsm_get_event.h"
 
+#include "internal/hsm_get_fw_version.h"
+
 #include "internal/hsm_gen_ele_key_blob.h"
 
 #include "internal/hsm_blob_unblob.h"
