@@ -107,6 +107,7 @@ static void prepare_hmac_op(prime_hdl_t service_hdl,
 	op->op_type = CRYPTO_OP_TYPE_HMAC;
 	op->op_mac_args.sha_algo = key_args->sha_algo;
 	op->op_mac_args.keyslot = key_args->keyslot;
+	op->op_mac_args.token = key_args->token;
 	op->op_mac_args.dir = dir;		// dir = {0:generate, 1:verify}
 	op->crypto_status.phys_addr = (status_buf_t *)(op->op_mac_args.digest.phys_addr +
 				      ALIGN_UP(op->op_mac_args.digest.len, 64));

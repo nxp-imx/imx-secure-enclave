@@ -135,7 +135,8 @@ static void complete_aes_gcm_ops(crypto_op_args_t **ops, uint32_t nb_ops)
 }
 
 static void prepare_aes_gcm_op(prime_hdl_t service_hdl, crypto_op_args_t *op,
-			       uint8_t keyslot, int enc, void *va, uint64_t phys)
+			       uint8_t keyslot, uint32_t token, int enc,
+			       void *va, uint64_t phys)
 {
 	int i;
 
@@ -173,6 +174,7 @@ static void prepare_aes_gcm_op(prime_hdl_t service_hdl, crypto_op_args_t *op,
 	op->op_type = CRYPTO_OP_TYPE_AEAD;
 	op->op_aead_args.algo = CRYPTO_AEAD_AES_GCM;
 	op->op_aead_args.keyslot = keyslot;
+	op->op_aead_args.token = token;
 	op->op_aead_args.enc = enc;		// enc = {0:encrypt, 1:decrypt}
 	op->op_aead_args.iv = iv;
 	op->op_aead_args.ivlen = sizeof(iv);
@@ -186,8 +188,8 @@ static int aes_load_key(prime_hdl_t service_hdl, aes_key_t *key_args)
 {
 	key_args->key = key;
 	key_args->keylen = sizeof(key);
-	key_args->keyslot = 0;
 
+	/* The slot and its token are returned by the init, not chosen here */
 	return prime_cipher_init(service_hdl, key_args);
 }
 
@@ -205,7 +207,7 @@ int aes_gcm_test(prime_hdl_t service_hdl, void *va, uint64_t phys)
 		return err;
 
 	/* prepare op */
-	prepare_aes_gcm_op(service_hdl, &op, key_args.keyslot,
+	prepare_aes_gcm_op(service_hdl, &op, key_args.keyslot, key_args.token,
 			   CRYPTO_CIPHER_OP_ENCRYPT, va, phys);
 
 	/* fill ops array */

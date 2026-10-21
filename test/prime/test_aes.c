@@ -86,7 +86,7 @@ static int validate_aes_op(crypto_op_args_t *op, uint8_t *test_vec)
 
 static void prepare_aes_op(prime_hdl_t service_hdl, crypto_op_args_t *op,
 			   uint8_t *test_vec, uint32_t len,
-			   int algo, uint8_t keyslot, int enc,
+			   int algo, uint8_t keyslot, uint32_t token, int enc,
 			   uint8_t *iv, uint16_t ivlen, void *va, uint64_t phys)
 {
 	uint64_t status_offset;
@@ -108,6 +108,7 @@ static void prepare_aes_op(prime_hdl_t service_hdl, crypto_op_args_t *op,
 	op->op_type = CRYPTO_OP_TYPE_AES;
 	op->op_aes_args.algo = algo;
 	op->op_aes_args.keyslot = keyslot;
+	op->op_aes_args.token = token;
 	op->op_aes_args.enc = enc;
 	op->op_aes_args.iv = iv;
 	op->op_aes_args.ivlen = ivlen;
@@ -137,7 +138,7 @@ int aes_ctr_test_8192(prime_hdl_t service_hdl, aes_key_t *key_args,
 	/* prepare op */
 	prepare_aes_op(service_hdl, &op[0],
 		       plaintext, 8192,
-		       CRYPTO_CIPHER_AES_CTR, key_args->keyslot,
+		       CRYPTO_CIPHER_AES_CTR, key_args->keyslot, key_args->token,
 		       CRYPTO_CIPHER_OP_ENCRYPT,
 		       ctr, sizeof(ctr), va, phys);
 
@@ -161,7 +162,7 @@ int aes_ctr_test_8192(prime_hdl_t service_hdl, aes_key_t *key_args,
 	/* prepare op */
 	prepare_aes_op(service_hdl, &op[1],
 		       ciphertext, 8192,
-		       CRYPTO_CIPHER_AES_CTR, key_args->keyslot,
+		       CRYPTO_CIPHER_AES_CTR, key_args->keyslot, key_args->token,
 		       CRYPTO_CIPHER_OP_DECRYPT,
 		       ctr, sizeof(ctr), va, phys);
 
@@ -201,7 +202,7 @@ int aes_ctr_test_256(prime_hdl_t service_hdl, aes_key_t *key_args,
 	/* prepare op */
 	prepare_aes_op(service_hdl, &op,
 		       ctr_plain_256, sizeof(ctr_plain_256),
-		       CRYPTO_CIPHER_AES_CTR, key_args->keyslot,
+		       CRYPTO_CIPHER_AES_CTR, key_args->keyslot, key_args->token,
 		       CRYPTO_CIPHER_OP_ENCRYPT,
 		       ctr, sizeof(ctr), va, phys);
 
@@ -267,7 +268,7 @@ int aes_cbc_test(prime_hdl_t service_hdl, void *va, uint64_t phys)
 	/* prepare op */
 	prepare_aes_op(service_hdl, &op,
 		       cbc_plain, sizeof(cbc_plain),
-		       CRYPTO_CIPHER_AES_CBC, key_args.keyslot,
+		       CRYPTO_CIPHER_AES_CBC, key_args.keyslot, key_args.token,
 		       CRYPTO_CIPHER_OP_ENCRYPT,
 		       iv, sizeof(iv), va, phys);
 
@@ -308,7 +309,7 @@ int aes_ecb_test(prime_hdl_t service_hdl, void *va, uint64_t phys)
 	/* prepare op */
 	prepare_aes_op(service_hdl, &op,
 		       ecb_plain, sizeof(ecb_plain),
-		       CRYPTO_CIPHER_AES_ECB, key_args.keyslot,
+		       CRYPTO_CIPHER_AES_ECB, key_args.keyslot, key_args.token,
 		       CRYPTO_CIPHER_OP_ENCRYPT,
 		       NULL, 0, va, phys);
 
