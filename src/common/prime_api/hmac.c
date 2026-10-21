@@ -11,7 +11,9 @@
 prime_err_t prime_mac_init(prime_hdl_t service_hdl, hmac_key_t *args)
 {
 	struct uio_prime_mu *prime_mu = get_uio_prime_mu();
+	struct prime_key_ref ref = {0};
 	prime_service_t *hdl;
+	int ret;
 
 	hdl = prime_session_to_ptr(service_hdl);
 	if (!hdl) {
@@ -19,16 +21,27 @@ prime_err_t prime_mac_init(prime_hdl_t service_hdl, hmac_key_t *args)
 		return PRIME_ERROR;
 	}
 
-	args->keyslot = get_keyslot(HMAC_KEYSLOT);
-
-	if (args->keyslot == KEYSLOT_NOT_AVAILABLE)
+	/* As for the AES cache: the firmware chooses the slot. */
+	ret = prime_load_hmac_key(prime_mu->base,
+				  args->key,
+				  args->keylen,
+				  args->sha_algo,
+				  &ref);
+	if (ret)
 		return PRIME_ERROR;
 
-	hdl->hmac_keyslot_map |= BIT(args->keyslot);
+	args->keyslot = ref.keyslot;
+	args->token = ref.token;
 
-	return prime_load_hmac_key(prime_mu->base,
-				   args->key,
-				   args->keylen,
-				   args->keyslot,
-				   args->sha_algo);
+	mark_keyslot(ref.keyslot, HMAC_KEYSLOT);
+
+	/*
+	 * The firmware has just answered, so sweep up any slot an earlier
+	 * release could not unload.
+	 */
+	retry_keyslots();
+
+	hdl->hmac_keyslot_map |= BIT(ref.keyslot);
+
+	return PRIME_ERR_NONE;
 }

@@ -33,8 +33,11 @@ typedef struct {
 	//!< Length of the key in bytes
 	uint8_t keyslot;
 	//!< Key slot identifier for hardware key storage, valid value 0...63.
-	//!< SE library will allocate the available key_slot and
-	//!< return the value in keyslot
+	//!< Allocated by the firmware and returned here; it cannot be chosen
+	//!< by the caller
+	uint32_t token;
+	//!< Token the firmware minted for this keyslot, returned here together
+	//!< with it. Both must be given to every operation using this key
 	uint8_t sha_algo;
 	//!< SHA algorithm to use with HMAC (from crypto_sha_algorithm enum)
 } hmac_key_t;
@@ -78,7 +81,11 @@ struct mac_op_params {
 	enum crypto_sha_algorithm sha_algo;
 	//!< SHA algorithm to use for the operation
 	uint8_t keyslot;
-	//!< Key slot identifier (for HMAC operations)
+	//!< Key slot identifier (for HMAC operations), from prime_mac_init()
+	uint32_t token;
+	//!< Token bound to @keyslot (for HMAC operations), from
+	//!< prime_mac_init(). Unused by a standalone SHA hash, which is
+	//!< unkeyed
 	uint8_t dir;
 	//!< Operation direction/type (from crypto_mac_operation enum)
 	struct buf digest;

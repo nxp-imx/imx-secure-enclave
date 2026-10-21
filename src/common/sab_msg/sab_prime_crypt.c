@@ -58,11 +58,13 @@ uint32_t prime_mac_build(prime_service_t *hdl,
 	data_cache_clean((uint8_t *)op->crypto_status.virt_addr,
 			 sizeof(status_buf_t), CACHE_CLEAN_INVALIDATE);
 
-	prime_mac_construct(mu_buf, op->op_mac_args.keyslot,
-			    inbound_src_addr, op->src.len,
-			    inbound_digest_addr, op->op_mac_args.sha_algo,
-			    op->op_mac_args.dir, flag, inbound_status_addr);
-	return 0;
+	return prime_mac_construct(mu_buf, op->op_mac_args.keyslot,
+				   op->op_mac_args.token,
+				   inbound_src_addr, op->src.len,
+				   inbound_digest_addr,
+				   op->op_mac_args.sha_algo,
+				   op->op_mac_args.dir, flag,
+				   inbound_status_addr);
 }
 
 uint32_t prime_cipher_build(prime_service_t *hdl,
@@ -96,6 +98,7 @@ uint32_t prime_cipher_build(prime_service_t *hdl,
 	switch (op->op_aes_args.algo) {
 	case CRYPTO_CIPHER_AES_CBC:
 		prime_cbc_construct(mu_buf, op->op_aes_args.keyslot,
+				    op->op_aes_args.token,
 				    inbound_src_addr, inbound_dst_addr,
 				    op->src.len, op->op_aes_args.enc,
 				    op->op_aes_args.iv, op->op_aes_args.ivlen,
@@ -103,12 +106,14 @@ uint32_t prime_cipher_build(prime_service_t *hdl,
 		break;
 	case CRYPTO_CIPHER_AES_ECB:
 		prime_ecb_construct(mu_buf, op->op_aes_args.keyslot,
+				    op->op_aes_args.token,
 				    inbound_src_addr, inbound_dst_addr,
 				    op->src.len, op->op_aes_args.enc,
 				    digest_addr, sha_algo, flag, inbound_status_addr);
 		break;
 	case CRYPTO_CIPHER_AES_CTR:
 		prime_ctr_construct(mu_buf, op->op_aes_args.keyslot,
+				    op->op_aes_args.token,
 				    inbound_src_addr, inbound_dst_addr,
 				    op->src.len, op->op_aes_args.enc,
 				    op->op_aes_args.iv, op->op_aes_args.ivlen,
@@ -161,6 +166,7 @@ uint32_t prime_aead_build(prime_service_t *hdl,
 	switch (op->op_aead_args.algo) {
 	case CRYPTO_AEAD_AES_GCM:
 		prime_gcm_construct(mu_buf, op->op_aead_args.keyslot,
+				    op->op_aead_args.token,
 				    inbound_src_addr, inbound_dst_addr,
 				    op->src.len, op->op_aead_args.enc,
 				    op->op_aead_args.iv, op->op_aead_args.ivlen,

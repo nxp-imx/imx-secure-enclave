@@ -44,15 +44,53 @@ struct prime_msg {
 	uint32_t data[(PRIME_MAX_MSG - 1U)];
 };
 
+/*
+ * Load-key request of the AES cache.
+ *
+ * The destination slot is not named: the firmware allocates the first free
+ * slot of the cache and reports it back, so the byte that used to carry it is
+ * reserved. The key size occupies the low byte of the word after the header,
+ * where the slot used to sit; sending it one byte up is accepted on the wire
+ * and refused as an invalid key size.
+ */
 struct prime_load_key_msg {
 	volatile uint8_t version;
 	volatile uint8_t size;
 	volatile uint8_t command;
 	volatile uint8_t tag;
-	volatile uint8_t keyslot;
 	volatile uint8_t keysize;
+	volatile uint8_t reserved;
 	uint8_t rfu[2];
 	uint32_t data[(PRIME_MAX_MSG - 2U)];
+};
+
+/*
+ * Unload request. Names the slot and which of the two caches it belongs to,
+ * and carries no token: the slot number alone is enough to wipe it.
+ */
+struct prime_unload_key_msg {
+	volatile uint8_t version;
+	volatile uint8_t size;
+	volatile uint8_t command;
+	volatile uint8_t tag;
+	volatile uint8_t keyslot;
+	volatile uint8_t key_type;
+	uint8_t rfu[2];
+};
+
+/*
+ * Response to either load-key request: the status, then the slot the firmware
+ * allocated and the token it minted for it. Both have to be presented together
+ * on every later request that uses the key.
+ */
+struct prime_load_key_rsp {
+	volatile uint8_t version;
+	volatile uint8_t size;
+	volatile uint8_t command;
+	volatile uint8_t tag;
+	uint32_t status;
+	uint32_t keyslot;
+	uint32_t token;
 };
 
 int imx_mu_send_recv(void *base, void *tx_msg, void *rx_msg);

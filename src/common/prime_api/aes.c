@@ -11,7 +11,9 @@
 prime_err_t prime_cipher_init(prime_hdl_t service_hdl, aes_key_t *args)
 {
 	struct uio_prime_mu *prime_mu = get_uio_prime_mu();
+	struct prime_key_ref ref = {0};
 	prime_service_t *hdl;
+	int ret;
 
 	hdl = prime_session_to_ptr(service_hdl);
 	if (!hdl) {
@@ -19,15 +21,32 @@ prime_err_t prime_cipher_init(prime_hdl_t service_hdl, aes_key_t *args)
 		return PRIME_ERROR;
 	}
 
-	args->keyslot = get_keyslot(AES_KEYSLOT);
-
-	if (args->keyslot == KEYSLOT_NOT_AVAILABLE)
+	/*
+	 * The firmware allocates the slot and mints a token for it, so the
+	 * load comes first and the slot is recorded once it is known. An
+	 * exhausted cache is reported by the load itself, which can happen
+	 * with no slot of this session's own in use: the firmware allocates
+	 * the slots, for anything that comes to share the caches.
+	 */
+	ret = prime_load_aes_key(prime_mu->base,
+				 args->key,
+				 args->keylen,
+				 &ref);
+	if (ret)
 		return PRIME_ERROR;
 
-	hdl->aes_keyslot_map |= BIT(args->keyslot);
+	args->keyslot = ref.keyslot;
+	args->token = ref.token;
 
-	return prime_load_aes_key(prime_mu->base,
-				  args->key,
-				  args->keylen,
-				  args->keyslot);
+	mark_keyslot(ref.keyslot, AES_KEYSLOT);
+
+	/*
+	 * The firmware has just answered, so sweep up any slot an earlier
+	 * release could not unload.
+	 */
+	retry_keyslots();
+
+	hdl->aes_keyslot_map |= BIT(ref.keyslot);
+
+	return PRIME_ERR_NONE;
 }

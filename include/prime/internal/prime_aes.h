@@ -33,8 +33,11 @@ typedef struct {
 	//!< Length of the key in bytes (16, 24, or 32 for AES-128/192/256)
 	uint8_t keyslot;
 	//!< Key slot identifier for hardware key storage, valid values 0...63.
-	//!< SE library will allocate the available key_slot and
-	//!< return the value in keyslot
+	//!< Allocated by the firmware and returned here; it cannot be chosen
+	//!< by the caller
+	uint32_t token;
+	//!< Token the firmware minted for this keyslot, returned here together
+	//!< with it. Both must be given to every operation using this key
 } aes_key_t;
 
 /**
@@ -85,7 +88,9 @@ struct aes_op_params {
 	enum crypto_cipher_algorithm algo;
 	//!< Cipher algorithm to use
 	uint8_t keyslot;
-	//!< Key slot identifier
+	//!< Key slot identifier, as returned by prime_cipher_init()
+	uint32_t token;
+	//!< Token bound to @keyslot, as returned by prime_cipher_init()
 	uint8_t enc;
 	//!< Operation direction (0=decrypt, 1=encrypt)
 	uint8_t *iv;
@@ -104,7 +109,9 @@ struct aead_op_params {
 	enum crypto_aead_algorithm algo;
 	//!< AEAD algorithm to use
 	uint8_t keyslot;
-	//!< Key slot identifier
+	//!< Key slot identifier, as returned by prime_cipher_init()
+	uint32_t token;
+	//!< Token bound to @keyslot, as returned by prime_cipher_init()
 	uint8_t enc;
 	//!< Operation direction (0=decrypt, 1=encrypt)
 	uint8_t *iv;
