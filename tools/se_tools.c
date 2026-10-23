@@ -44,6 +44,10 @@ void se_tools_usage(void)
 	printf("\n-t or --dev-attest: attest the device & show device-attested info.\n");
 	printf("-e or --get-event: show list of active events.\n");
 	printf("-v or --fw-version: show EdgeLock Secure Enclave FW version.\n");
+	printf("-b or --boot-stage [value]: show boot-stage context value.");
+	printf("\n\t <value>: if given, set boot-stage context value first.");
+	printf("\n\t\t  Decimal, or hex with 0x prefix: 1..0xFFFFFFFF.");
+	printf("\n\t\t  Must be greater than the current value.\n");
 	printf("-g or --gen-ele-key-blob: Generate blob for <\"%s\"/\"%s\">.",
 	       GEN_ELE_KEY_BLOB_TYPE_DEK, GEN_ELE_KEY_BLOB_TYPE_OTFAD);
 	printf("\n\t DEK: Mandatory input:");
@@ -164,6 +168,15 @@ static int get_lc_state(const char *ascii_state_str)
 		return HSM_OEM_LOCKED_STATE;
 
 	return 0;
+}
+
+/* Supports hex with 0x prefix or decimal */
+static uint32_t se_tool_str_to_u32(const char *str)
+{
+	if (strncmp(str, "0x", 2) == 0 || strncmp(str, "0X", 2) == 0)
+		return (uint32_t)strtoul(str, NULL, 16);
+
+	return (uint32_t)strtoul(str, NULL, 10);
 }
 
 int print_hsm_get_event(op_get_event_msg_args_t *hsm_get_event_args)
@@ -297,6 +310,36 @@ rng_exit:
 		return 0;
 	}
 
+	if ((strcmp("--boot-stage", optarg[1]) == 0 || strcmp("-b", optarg[1]) == 0)) {
+		op_boot_stage_ctx_args_t bsctx_args = {0};
+
+		if (opt_arg_count > 2) {
+			bsctx_args.op_code = HSM_OP_BOOT_STAGE_CTX_SET_VAL;
+			bsctx_args.bs_ctx_val = se_tool_str_to_u32(optarg[2]);
+			if (bsctx_args.bs_ctx_val == 0) {
+				printf("Error: Invalid boot-stage ctx value\n");
+				se_tools_usage();
+				return 0;
+			}
+
+			err = hsm_bsctx_ops(se_lib_serv_hdl, &bsctx_args);
+			if (err != HSM_NO_ERROR) {
+				printf("hsm_bsctx_ops(Set) failed err:0x%x\n", err);
+				return 0;
+			}
+		}
+
+		bsctx_args.op_code = HSM_OP_BOOT_STAGE_CTX_GET_VAL;
+		err = hsm_bsctx_ops(se_lib_serv_hdl, &bsctx_args);
+		if (err != HSM_NO_ERROR) {
+			printf("hsm_bsctx_ops(Get) failed err:0x%x\n", err);
+			return 0;
+		}
+
+		printf("Boot stage context value: 0x%x\n", bsctx_args.bs_ctx_val);
+		return 0;
+	}
+
 	if ((strcmp("--lc-update", optarg[1]) == 0 || strcmp("-u", optarg[1]) == 0)) {
 		op_get_event_msg_args_t hsm_get_event_args;
 
@@ -398,12 +441,7 @@ rng_exit:
 			return 0;
 		}
 
-		/* Parse info_type (supports hex with 0x prefix or decimal) */
-		if (strncmp(optarg[2], "0x", 2) == 0 ||
-		    strncmp(optarg[2], "0X", 2) == 0)
-			info_type = (uint32_t)strtoul(optarg[2], NULL, 16);
-		else
-			info_type = (uint32_t)strtoul(optarg[2], NULL, 10);
+		info_type = se_tool_str_to_u32(optarg[2]);
 
 		if (info_type == 0) {
 			printf("Error: Invalid info_type value\n");
