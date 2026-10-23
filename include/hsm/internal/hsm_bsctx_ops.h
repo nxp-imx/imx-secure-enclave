@@ -38,7 +38,8 @@ typedef struct {
 } op_boot_stage_ctx_args_t;
 
 /**
- * \param session_hdl handle identifying the session handle.
+ * \param session_hdl handle identifying the session handle. SE lib service
+ *                    handle can also be used instead.
  * \param args pointer to the structure containing the function arguments.
  *
  * \return error code
