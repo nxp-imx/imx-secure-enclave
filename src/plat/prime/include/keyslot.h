@@ -18,11 +18,15 @@
 
 /*
  * The firmware allocates key slots, so there is nothing to claim here: a load
- * reports the slot it was given, and mark_keyslot() records it so that a
- * session which did not unload it itself still releases it on teardown.
+ * reports the slot it was given. The slots a session holds are tracked in its
+ * own handle, and free_keyslot() releases them on teardown through
+ * release_keyslot().
  *
- * A slot whose unload failed stays recorded, the key still being in it;
- * retry_keyslots() gives those another attempt.
+ * What is tracked here is the unloads still owed to the firmware. An unload is
+ * the only thing that frees a slot, so one that failed has to be asked for
+ * again or the slot is lost until the engine is reset: release_keyslot()
+ * records it and retry_keyslots() drains it. mark_keyslot() clears the record
+ * for a slot the firmware has just handed out, that slot having been free.
  */
 void mark_keyslot(uint8_t keyslot, uint8_t keyslot_type);
 void release_keyslot(uint64_t mask, uint8_t keyslot_type);

@@ -14,37 +14,44 @@
  * Copy a byte string into the IV field of a descriptor.
  *
  * The field is a fixed four words wide whatever the IV length, and the token
- * that closes the descriptor sits immediately after it, so the length is
- * clamped: a caller passing more than the field holds would otherwise write
- * over the token, or past the end of the MU slot, and corrupt a descriptor
- * that the firmware would then reject for reasons unrelated to the IV.
+ * that closes the descriptor sits immediately after it, so a caller passing
+ * more than the field holds is refused: copying it would write over the token,
+ * or past the end of the MU slot, and truncating it would instead build a
+ * well-formed request for an IV that was never asked for, which the firmware
+ * would accept and answer with the wrong ciphertext.
  *
- * The FCE takes at most a block of IV, so the clamp is unreachable for a
+ * The FCE takes at most a block of IV, so this is unreachable for a
  * well-formed request; it is here so that the fixed token offsets below are
- * safe to rely on.
+ * safe to rely on, and so that a malformed one fails where it is built.
  */
-static void copy_iv_bytes(volatile uint32_t *mu_reg, uint32_t offset,
-			  const uint8_t *src, size_t srclen)
+static int copy_iv_bytes(volatile uint32_t *mu_reg, uint32_t offset,
+			 const uint8_t *src, size_t srclen)
 {
 	volatile uint8_t *mu_reg_byte = (volatile uint8_t *)&mu_reg[offset];
 	uint32_t j;
 
 	if (srclen > PRIME_IV_SZ) {
-		printf("IV of %zu bytes truncated to %u\n",
-		       srclen, PRIME_IV_SZ);
-		srclen = PRIME_IV_SZ;
+		printf("IV of %zu bytes exceeds %u\n", srclen, PRIME_IV_SZ);
+		return -1;
+	}
+
+	if (srclen && !src) {
+		printf("IV of %zu bytes with no buffer\n", srclen);
+		return -1;
 	}
 
 	for (j = 0; j < srclen; j++)
 		mu_reg_byte[j] = src[j];
+
+	return 0;
 }
 
-void prime_cbc_construct(uint32_t *mu_buf, uint8_t keyslot, uint32_t token,
-			 uint32_t src_addr, uint32_t dst_addr,
-			 size_t len, uint8_t enc,
-			 uint8_t *iv, size_t ivlen,
-			 uint32_t digest_addr, uint8_t sha_algo,
-			 uint8_t flag, uint32_t status_addr)
+uint32_t prime_cbc_construct(uint32_t *mu_buf, uint8_t keyslot, uint32_t token,
+			     uint32_t src_addr, uint32_t dst_addr,
+			     size_t len, uint8_t enc,
+			     uint8_t *iv, size_t ivlen,
+			     uint32_t digest_addr, uint8_t sha_algo,
+			     uint8_t flag, uint32_t status_addr)
 {
 	struct prime_msg *hdr = (struct prime_msg *)mu_buf;
 	volatile uint32_t *mu_reg = (volatile uint32_t *)mu_buf;
@@ -69,7 +76,8 @@ void prime_cbc_construct(uint32_t *mu_buf, uint8_t keyslot, uint32_t token,
 	mu_reg[i++] = dst_addr;
 
 	/* Copy iv bytes */
-	copy_iv_bytes(mu_reg, i, iv, ivlen);
+	if (copy_iv_bytes(mu_reg, i, iv, ivlen))
+		return CRYPTO_OP_MSG_BUILD_FAILED;
 
 	/*
 	 * The token closes the descriptor, after the IV field. That field is a
@@ -77,14 +85,16 @@ void prime_cbc_construct(uint32_t *mu_buf, uint8_t keyslot, uint32_t token,
 	 * this offset a constant; copy_iv_bytes() holds the IV to it.
 	 */
 	mu_reg[i + PRIME_IV_WORDS] = token;
+
+	return 0;
 }
 
-void prime_ctr_construct(uint32_t *mu_buf, uint8_t keyslot, uint32_t token,
-			 uint32_t src_addr, uint32_t dst_addr,
-			 size_t len, uint8_t enc,
-			 uint8_t *ctr, size_t ctrlen,
-			 uint32_t digest_addr, uint8_t sha_algo,
-			 uint8_t flag, uint32_t status_addr)
+uint32_t prime_ctr_construct(uint32_t *mu_buf, uint8_t keyslot, uint32_t token,
+			     uint32_t src_addr, uint32_t dst_addr,
+			     size_t len, uint8_t enc,
+			     uint8_t *ctr, size_t ctrlen,
+			     uint32_t digest_addr, uint8_t sha_algo,
+			     uint8_t flag, uint32_t status_addr)
 {
 	struct prime_msg *hdr = (struct prime_msg *)mu_buf;
 	volatile uint32_t *mu_reg = (volatile uint32_t *)mu_buf;
@@ -109,17 +119,20 @@ void prime_ctr_construct(uint32_t *mu_buf, uint8_t keyslot, uint32_t token,
 	mu_reg[i++] = dst_addr;
 
 	/* Copy counter bytes */
-	copy_iv_bytes(mu_reg, i, ctr, ctrlen);
+	if (copy_iv_bytes(mu_reg, i, ctr, ctrlen))
+		return CRYPTO_OP_MSG_BUILD_FAILED;
 
 	/* The token closes the descriptor, after the counter field */
 	mu_reg[i + PRIME_IV_WORDS] = token;
+
+	return 0;
 }
 
-void prime_ecb_construct(uint32_t *mu_buf, uint8_t keyslot, uint32_t token,
-			 uint32_t src_addr, uint32_t dst_addr,
-			 size_t len, uint8_t enc,
-			 uint32_t digest_addr, uint8_t sha_algo,
-			 uint8_t flag, uint32_t status_addr)
+uint32_t prime_ecb_construct(uint32_t *mu_buf, uint8_t keyslot, uint32_t token,
+			     uint32_t src_addr, uint32_t dst_addr,
+			     size_t len, uint8_t enc,
+			     uint32_t digest_addr, uint8_t sha_algo,
+			     uint8_t flag, uint32_t status_addr)
 {
 	struct prime_msg *hdr = (struct prime_msg *)mu_buf;
 	volatile uint32_t *mu_reg = (volatile uint32_t *)mu_buf;
@@ -145,15 +158,17 @@ void prime_ecb_construct(uint32_t *mu_buf, uint8_t keyslot, uint32_t token,
 
 	/* ECB carries no IV, so the token follows the output address */
 	mu_reg[i] = token;
+
+	return 0;
 }
 
-void prime_gcm_construct(uint32_t *mu_buf, uint8_t keyslot, uint32_t token,
-			 uint32_t src_addr, uint32_t dst_addr,
-			 size_t len, uint8_t enc,
-			 uint8_t *iv, size_t ivlen,
-			 uint32_t aad_addr, size_t aadlen,
-			 uint32_t tag_addr, size_t taglen,
-			 uint8_t flag, uint32_t status_addr)
+uint32_t prime_gcm_construct(uint32_t *mu_buf, uint8_t keyslot, uint32_t token,
+			     uint32_t src_addr, uint32_t dst_addr,
+			     size_t len, uint8_t enc,
+			     uint8_t *iv, size_t ivlen,
+			     uint32_t aad_addr, size_t aadlen,
+			     uint32_t tag_addr, size_t taglen,
+			     uint8_t flag, uint32_t status_addr)
 {
 	struct prime_msg *hdr = (struct prime_msg *)mu_buf;
 	volatile uint32_t *mu_reg = (volatile uint32_t *)mu_buf;
@@ -164,6 +179,19 @@ void prime_gcm_construct(uint32_t *mu_buf, uint8_t keyslot, uint32_t token,
 		command = PRIME_GCM_ENC;
 	else
 		command = PRIME_GCM_DEC;
+
+	/*
+	 * The IV and tag lengths share a word with the slot, a byte each, so
+	 * they are bounded before they are narrowed into it: a length past a
+	 * byte would otherwise wrap over the slot number and name a different
+	 * key. The IV is bounded by its field as well, which copy_iv_bytes()
+	 * checks.
+	 */
+	if (taglen > PRIME_GCM_TAG_MAX) {
+		printf("GCM tag of %zu bytes exceeds %u\n", taglen,
+		       PRIME_GCM_TAG_MAX);
+		return CRYPTO_OP_MSG_BUILD_FAILED;
+	}
 
 	/* message header - packed into first word */
 	PRIME_MSG_HDR_INIT(hdr, command, PRIME_GCM_SZ);
@@ -178,14 +206,23 @@ void prime_gcm_construct(uint32_t *mu_buf, uint8_t keyslot, uint32_t token,
 	mu_reg[i++] = src_addr;
 	mu_reg[i++] = dst_addr;
 
-	/* Copy iv bytes */
-	copy_iv_bytes(mu_reg, i, iv, ivlen);
+	/*
+	 * Copy iv bytes. Unlike CBC and CTR, GCM may take an IV shorter than
+	 * the four-word field, so the tail of the field keeps what the previous
+	 * request in this MU slot left there. That is safe only because word 2
+	 * names the IV length and the engine reads that many bytes and no more;
+	 * the token offset below is fixed either way.
+	 */
+	if (copy_iv_bytes(mu_reg, i, iv, ivlen))
+		return CRYPTO_OP_MSG_BUILD_FAILED;
 
 	mu_reg[11] = aadlen;
 	mu_reg[12] = aad_addr;
 
 	/* The token closes the descriptor, after the associated data */
 	mu_reg[13] = token;
+
+	return 0;
 }
 
 /*

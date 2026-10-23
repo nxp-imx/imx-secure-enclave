@@ -97,34 +97,34 @@ uint32_t prime_cipher_build(prime_service_t *hdl,
 
 	switch (op->op_aes_args.algo) {
 	case CRYPTO_CIPHER_AES_CBC:
-		prime_cbc_construct(mu_buf, op->op_aes_args.keyslot,
-				    op->op_aes_args.token,
-				    inbound_src_addr, inbound_dst_addr,
-				    op->src.len, op->op_aes_args.enc,
-				    op->op_aes_args.iv, op->op_aes_args.ivlen,
-				    digest_addr, sha_algo, flag, inbound_status_addr);
-		break;
+		return prime_cbc_construct(mu_buf, op->op_aes_args.keyslot,
+					   op->op_aes_args.token,
+					   inbound_src_addr, inbound_dst_addr,
+					   op->src.len, op->op_aes_args.enc,
+					   op->op_aes_args.iv,
+					   op->op_aes_args.ivlen,
+					   digest_addr, sha_algo, flag,
+					   inbound_status_addr);
 	case CRYPTO_CIPHER_AES_ECB:
-		prime_ecb_construct(mu_buf, op->op_aes_args.keyslot,
-				    op->op_aes_args.token,
-				    inbound_src_addr, inbound_dst_addr,
-				    op->src.len, op->op_aes_args.enc,
-				    digest_addr, sha_algo, flag, inbound_status_addr);
-		break;
+		return prime_ecb_construct(mu_buf, op->op_aes_args.keyslot,
+					   op->op_aes_args.token,
+					   inbound_src_addr, inbound_dst_addr,
+					   op->src.len, op->op_aes_args.enc,
+					   digest_addr, sha_algo, flag,
+					   inbound_status_addr);
 	case CRYPTO_CIPHER_AES_CTR:
-		prime_ctr_construct(mu_buf, op->op_aes_args.keyslot,
-				    op->op_aes_args.token,
-				    inbound_src_addr, inbound_dst_addr,
-				    op->src.len, op->op_aes_args.enc,
-				    op->op_aes_args.iv, op->op_aes_args.ivlen,
-				    digest_addr, sha_algo, flag, inbound_status_addr);
-		break;
+		return prime_ctr_construct(mu_buf, op->op_aes_args.keyslot,
+					   op->op_aes_args.token,
+					   inbound_src_addr, inbound_dst_addr,
+					   op->src.len, op->op_aes_args.enc,
+					   op->op_aes_args.iv,
+					   op->op_aes_args.ivlen,
+					   digest_addr, sha_algo, flag,
+					   inbound_status_addr);
 	default:
 		printf("unsupported cipher algo %u", op->op_aes_args.algo);
 		return CRYPTO_OP_INVALID_ALGO;
 	}
-
-	return 0;
 }
 
 uint32_t prime_aead_build(prime_service_t *hdl,
@@ -165,23 +165,21 @@ uint32_t prime_aead_build(prime_service_t *hdl,
 
 	switch (op->op_aead_args.algo) {
 	case CRYPTO_AEAD_AES_GCM:
-		prime_gcm_construct(mu_buf, op->op_aead_args.keyslot,
-				    op->op_aead_args.token,
-				    inbound_src_addr, inbound_dst_addr,
-				    op->src.len, op->op_aead_args.enc,
-				    op->op_aead_args.iv, op->op_aead_args.ivlen,
-				    inbound_aad_addr,
-				    op->op_aead_args.aad.len,
-				    inbound_tag_addr,
-				    op->op_aead_args.tag.len,
-				    flag, inbound_status_addr);
-		break;
+		return prime_gcm_construct(mu_buf, op->op_aead_args.keyslot,
+					   op->op_aead_args.token,
+					   inbound_src_addr, inbound_dst_addr,
+					   op->src.len, op->op_aead_args.enc,
+					   op->op_aead_args.iv,
+					   op->op_aead_args.ivlen,
+					   inbound_aad_addr,
+					   op->op_aead_args.aad.len,
+					   inbound_tag_addr,
+					   op->op_aead_args.tag.len,
+					   flag, inbound_status_addr);
 	default:
 		printf("unsupported aead algo %u", op->op_aead_args.algo);
 		return CRYPTO_OP_INVALID_ALGO;
 	}
-
-	return 0;
 }
 
 /*

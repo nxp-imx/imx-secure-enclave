@@ -10,20 +10,24 @@
 #include "prime.h"
 #include "uio.h"
 
-int prime_mac_build(prime_service_t *hdl,
-		    crypto_op_args_t *op,
-		    uint8_t buf_off,
-		    uint8_t flag);
+/*
+ * Build a request in the MU slot buffer. Each returns 0, or one of enum
+ * crypto_op_status when the operation cannot be expressed as a descriptor.
+ */
+uint32_t prime_mac_build(prime_service_t *hdl,
+			 crypto_op_args_t *op,
+			 uint8_t buf_off,
+			 uint8_t flag);
 
-int prime_cipher_build(prime_service_t *hdl,
-		       crypto_op_args_t *op,
-		       uint8_t buf_off,
-		       uint8_t flag);
+uint32_t prime_cipher_build(prime_service_t *hdl,
+			    crypto_op_args_t *op,
+			    uint8_t buf_off,
+			    uint8_t flag);
 
-int prime_aead_build(prime_service_t *hdl,
-		     crypto_op_args_t *op,
-		     uint8_t buf_off,
-		     uint8_t flag);
+uint32_t prime_aead_build(prime_service_t *hdl,
+			  crypto_op_args_t *op,
+			  uint8_t buf_off,
+			  uint8_t flag);
 
 int prime_hash_build(prime_service_t *hdl,
 		     crypto_op_args_t *op,

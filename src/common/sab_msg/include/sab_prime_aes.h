@@ -40,6 +40,13 @@
 #define PRIME_IV_SZ			(PRIME_IV_WORDS * 4)
 
 /*
+ * Longest GCM tag the request can name. The length shares a word with the key
+ * slot, a byte below it, so a longer one would wrap over the slot number and
+ * name a different key.
+ */
+#define PRIME_GCM_TAG_MAX		16
+
+/*
  * Oneshot request descriptors. Each ends with the token of the key slot it
  * names, so each is one word longer than its fields alone would suggest: the
  * firmware rejects a request whose token does not match the one it minted for
@@ -87,29 +94,39 @@ struct prime_key_ref {
 int prime_load_aes_key(void *mu_base, const uint8_t *key, size_t keylen,
 		       struct prime_key_ref *ref);
 int prime_unload_key(void *mu_base, uint8_t key_slot, uint8_t key_type);
-void prime_cbc_construct(uint32_t *mu_buf, uint8_t keyslot, uint32_t token,
-			 uint32_t src_addr, uint32_t dst_addr,
-			 size_t len, uint8_t enc,
-			 uint8_t *iv, size_t ivlen,
-			 uint32_t digest_addr, uint8_t sha_algo,
-			 uint8_t flag, uint32_t status_addr);
-void prime_ecb_construct(uint32_t *mu_buf, uint8_t keyslot, uint32_t token,
-			 uint32_t src_addr, uint32_t dst_addr,
-			 size_t len, uint8_t enc,
-			 uint32_t digest_addr, uint8_t sha_algo,
-			 uint8_t flag, uint32_t status_addr);
-void prime_ctr_construct(uint32_t *mu_buf, uint8_t keyslot, uint32_t token,
-			 uint32_t src_addr, uint32_t dst_addr,
-			 size_t len, uint8_t enc,
-			 uint8_t *ctr, size_t ctrlen,
-			 uint32_t digest_addr, uint8_t sha_algo,
-			 uint8_t flag, uint32_t status_addr);
-void prime_gcm_construct(uint32_t *mu_buf, uint8_t keyslot, uint32_t token,
-			 uint32_t src_addr, uint32_t dst_addr,
-			 size_t len, uint8_t enc,
-			 uint8_t *iv, size_t ivlen,
-			 uint32_t aad_addr, size_t aadlen,
-			 uint32_t tag_addr, size_t taglen,
-			 uint8_t flag, uint32_t status_addr);
+
+/*
+ * Build a oneshot descriptor in the MU slot buffer.
+ *
+ * Each returns 0, or CRYPTO_OP_MSG_BUILD_FAILED when a length it was given
+ * does not fit the field that carries it -- an IV longer than PRIME_IV_SZ, or
+ * a GCM tag longer than PRIME_GCM_TAG_MAX. Nothing is submitted in that case:
+ * the descriptor would be well-formed but describe an operation the caller did
+ * not ask for.
+ */
+uint32_t prime_cbc_construct(uint32_t *mu_buf, uint8_t keyslot, uint32_t token,
+			     uint32_t src_addr, uint32_t dst_addr,
+			     size_t len, uint8_t enc,
+			     uint8_t *iv, size_t ivlen,
+			     uint32_t digest_addr, uint8_t sha_algo,
+			     uint8_t flag, uint32_t status_addr);
+uint32_t prime_ecb_construct(uint32_t *mu_buf, uint8_t keyslot, uint32_t token,
+			     uint32_t src_addr, uint32_t dst_addr,
+			     size_t len, uint8_t enc,
+			     uint32_t digest_addr, uint8_t sha_algo,
+			     uint8_t flag, uint32_t status_addr);
+uint32_t prime_ctr_construct(uint32_t *mu_buf, uint8_t keyslot, uint32_t token,
+			     uint32_t src_addr, uint32_t dst_addr,
+			     size_t len, uint8_t enc,
+			     uint8_t *ctr, size_t ctrlen,
+			     uint32_t digest_addr, uint8_t sha_algo,
+			     uint8_t flag, uint32_t status_addr);
+uint32_t prime_gcm_construct(uint32_t *mu_buf, uint8_t keyslot, uint32_t token,
+			     uint32_t src_addr, uint32_t dst_addr,
+			     size_t len, uint8_t enc,
+			     uint8_t *iv, size_t ivlen,
+			     uint32_t aad_addr, size_t aadlen,
+			     uint32_t tag_addr, size_t taglen,
+			     uint8_t flag, uint32_t status_addr);
 
 #endif /* SAB_PRIME_AES_H */
