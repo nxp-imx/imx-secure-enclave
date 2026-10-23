@@ -65,8 +65,6 @@ void se_tools_usage(void)
 	printf("\n\t\tHSM_NXP_PROVISIONED_STATE,");
 	printf("\n\t\tHSM_OEM_OPEN_STATE,");
 	printf("\n\t\tHSM_OEM_CLOSE_STATE,");
-	printf("\n\t\tHSM_OEM_FIELD_RET_STATE,");
-	printf("\n\t\tHSM_NXP_FIELD_RET_STATE,");
 	printf("\n\t\tHSM_OEM_LOCKED_STATE\n");
 	printf("-c or --commit: commit SRK revocation and FW version to fuses.");
 	printf("\n\t <info_type>: Bitmask of information types to commit:");
@@ -162,10 +160,6 @@ static int get_lc_state(const char *ascii_state_str)
 		return HSM_OEM_OPEN_STATE;
 	if (strcmp("HSM_OEM_CLOSE_STATE", ascii_state_str) == 0)
 		return HSM_OEM_CLOSE_STATE;
-	if (strcmp("HSM_OEM_FIELD_RET_STATE", ascii_state_str) == 0)
-		return HSM_OEM_FIELD_RET_STATE;
-	if (strcmp("HSM_NXP_FIELD_RET_STATE", ascii_state_str) == 0)
-		return HSM_NXP_FIELD_RET_STATE;
 	if (strcmp("HSM_OEM_LOCKED_STATE", ascii_state_str) == 0)
 		return HSM_OEM_LOCKED_STATE;
 
