@@ -18,8 +18,11 @@
 #define PRIME_REQ_ID_OFFSET		0xFC
 #define PRIME_REQ_ID_DIFF		0x10
 /*
- * 0 is a valid request ID so decrementing the producer index
- * by PRIME_REQ_ID_DIFF if initial value is 0
+ * The firmware advances the request-id register by PRIME_REQ_ID_DIFF for every
+ * job it completes, starting from zero, so a register reading zero means no
+ * job has completed. The seed below is only a starting guess:
+ * enqueue_ops() re-anchors the producer index to the identifier the firmware
+ * reports for every push.
  */
 #define PRIME_PRODUCE_INDEX_INIT_VAL	(0 - PRIME_REQ_ID_DIFF)
 #define NIBBLE_MASK			0xF

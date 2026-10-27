@@ -99,10 +99,10 @@ int prime_unload_key(void *mu_base, uint8_t key_slot, uint8_t key_type);
  * Build a oneshot descriptor in the MU slot buffer.
  *
  * Each returns 0, or CRYPTO_OP_MSG_BUILD_FAILED when a length it was given
- * does not fit the field that carries it -- an IV longer than PRIME_IV_SZ, or
- * a GCM tag longer than PRIME_GCM_TAG_MAX. Nothing is submitted in that case:
- * the descriptor would be well-formed but describe an operation the caller did
- * not ask for.
+ * does not fit the field that carries it: a CBC IV or CTR counter that is not
+ * exactly PRIME_IV_SZ, a GCM IV longer than PRIME_IV_SZ, or a GCM tag longer
+ * than PRIME_GCM_TAG_MAX. Nothing is submitted in that case: the descriptor
+ * would be well-formed but describe an operation the caller did not ask for.
  */
 uint32_t prime_cbc_construct(uint32_t *mu_buf, uint8_t keyslot, uint32_t token,
 			     uint32_t src_addr, uint32_t dst_addr,

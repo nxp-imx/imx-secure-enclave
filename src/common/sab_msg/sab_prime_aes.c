@@ -23,6 +23,10 @@
  * The FCE takes at most a block of IV, so this is unreachable for a
  * well-formed request; it is here so that the fixed token offsets below are
  * safe to rely on, and so that a malformed one fails where it is built.
+ *
+ * This bounds the length from above only. GCM names the length of its IV in
+ * the descriptor, so a short one is meaningful there; the chaining modes do
+ * not, and they check for a whole block before they get here.
  */
 static int copy_iv_bytes(volatile uint32_t *mu_reg, uint32_t offset,
 			 const uint8_t *src, size_t srclen)
@@ -62,6 +66,17 @@ uint32_t prime_cbc_construct(uint32_t *mu_buf, uint8_t keyslot, uint32_t token,
 		command = PRIME_CBC_ENC;
 	else
 		command = PRIME_CBC_DEC;
+
+	/*
+	 * The descriptor has no IV length: the engine reads the whole field as
+	 * a block. A shorter IV would leave the rest of the field holding what
+	 * the previous request in this MU slot put there, and the engine would
+	 * chain from that, so the request has to supply exactly one block.
+	 */
+	if (ivlen != PRIME_IV_SZ) {
+		printf("CBC IV of %zu bytes, expected %u\n", ivlen, PRIME_IV_SZ);
+		return CRYPTO_OP_MSG_BUILD_FAILED;
+	}
 
 	/* message header - packed into first word */
 	PRIME_MSG_HDR_INIT(hdr, command, PRIME_CBC_SZ);
@@ -105,6 +120,17 @@ uint32_t prime_ctr_construct(uint32_t *mu_buf, uint8_t keyslot, uint32_t token,
 		command = PRIME_CTR_ENC;
 	else
 		command = PRIME_CTR_DEC;
+
+	/*
+	 * As for CBC: the counter field has no length in the descriptor and
+	 * the engine takes all of it as the initial counter block, so a short
+	 * one would count from bytes left by an earlier request.
+	 */
+	if (ctrlen != PRIME_IV_SZ) {
+		printf("CTR counter of %zu bytes, expected %u\n", ctrlen,
+		       PRIME_IV_SZ);
+		return CRYPTO_OP_MSG_BUILD_FAILED;
+	}
 
 	/* message header - packed into first word */
 	PRIME_MSG_HDR_INIT(hdr, command, PRIME_CTR_SZ);

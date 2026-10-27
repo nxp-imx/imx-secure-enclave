@@ -17,6 +17,12 @@
 #include "include/aes_cbc_test_vector.h"
 #include "include/aes_ctr_test_vector.h"
 
+/*
+ * One AES block: the IV the chaining modes take, and the size of the iv[] and
+ * ctr[] vectors above.
+ */
+#define PRIME_IV_BYTES	16
+
 static uint8_t *plaintext;
 static uint8_t *ciphertext;
 
@@ -252,23 +258,19 @@ int aes_ctr_test(prime_hdl_t service_hdl, void *va, uint64_t phys)
 	return 0;
 }
 
-int aes_cbc_test(prime_hdl_t service_hdl, void *va, uint64_t phys)
+/* Encrypt the CBC vector on a slot already loaded with cbc_key. */
+static int aes_cbc_test_keyslot(prime_hdl_t service_hdl, uint8_t keyslot,
+				uint32_t token, void *va, uint64_t phys)
 {
-	aes_key_t key_args = {0};
 	crypto_op_args_t op = {0};
 	crypto_op_args_t *ops_ptr;
 	uint32_t nb_ops;
 	int32_t err;
 
-	/* load aes key */
-	err = aes_load_key(service_hdl, &key_args, cbc_key, sizeof(cbc_key));
-	if (err)
-		return err;
-
 	/* prepare op */
 	prepare_aes_op(service_hdl, &op,
 		       cbc_plain, sizeof(cbc_plain),
-		       CRYPTO_CIPHER_AES_CBC, key_args.keyslot, key_args.token,
+		       CRYPTO_CIPHER_AES_CBC, keyslot, token,
 		       CRYPTO_CIPHER_OP_ENCRYPT,
 		       iv, sizeof(iv), va, phys);
 
@@ -291,6 +293,20 @@ int aes_cbc_test(prime_hdl_t service_hdl, void *va, uint64_t phys)
 	}
 
 	return 0;
+}
+
+int aes_cbc_test(prime_hdl_t service_hdl, void *va, uint64_t phys)
+{
+	aes_key_t key_args = {0};
+	int32_t err;
+
+	/* load aes key */
+	err = aes_load_key(service_hdl, &key_args, cbc_key, sizeof(cbc_key));
+	if (err)
+		return err;
+
+	return aes_cbc_test_keyslot(service_hdl, key_args.keyslot,
+				    key_args.token, va, phys);
 }
 
 int aes_ecb_test(prime_hdl_t service_hdl, void *va, uint64_t phys)
@@ -349,4 +365,58 @@ int test_aes_keyslot(prime_hdl_t service_hdl)
 		max_keyslot--;
 	}
 	return 0;
+}
+
+int aes_iv_length_test(prime_hdl_t service_hdl, void *va, uint64_t phys)
+{
+	uint8_t long_iv[PRIME_IV_BYTES + 1] = {0};
+	aes_key_t key_args = {0};
+	crypto_op_args_t op = {0};
+	int err = 0;
+
+	err = aes_load_key(service_hdl, &key_args, cbc_key, sizeof(cbc_key));
+	if (err)
+		return err;
+
+	/*
+	 * The chaining modes carry no IV length, so the engine reads the whole
+	 * field: anything but one block is refused, short as well as long.
+	 */
+	prepare_aes_op(service_hdl, &op, cbc_plain, sizeof(cbc_plain),
+		       CRYPTO_CIPHER_AES_CBC, key_args.keyslot, key_args.token,
+		       CRYPTO_CIPHER_OP_ENCRYPT, iv, PRIME_IV_BYTES - 1, va, phys);
+	err |= expect_build_refused(service_hdl, &op, "CBC short IV");
+
+	prepare_aes_op(service_hdl, &op, cbc_plain, sizeof(cbc_plain),
+		       CRYPTO_CIPHER_AES_CBC, key_args.keyslot, key_args.token,
+		       CRYPTO_CIPHER_OP_ENCRYPT, long_iv, sizeof(long_iv),
+		       va, phys);
+	err |= expect_build_refused(service_hdl, &op, "CBC long IV");
+
+	prepare_aes_op(service_hdl, &op, ctr_plain_256, sizeof(ctr_plain_256),
+		       CRYPTO_CIPHER_AES_CTR, key_args.keyslot, key_args.token,
+		       CRYPTO_CIPHER_OP_ENCRYPT, ctr, PRIME_IV_BYTES - 1, va, phys);
+	err |= expect_build_refused(service_hdl, &op, "CTR short counter");
+
+	prepare_aes_op(service_hdl, &op, ctr_plain_256, sizeof(ctr_plain_256),
+		       CRYPTO_CIPHER_AES_CTR, key_args.keyslot, key_args.token,
+		       CRYPTO_CIPHER_OP_ENCRYPT, long_iv, sizeof(long_iv),
+		       va, phys);
+	err |= expect_build_refused(service_hdl, &op, "CTR long counter");
+
+	/* A length with no buffer behind it. */
+	prepare_aes_op(service_hdl, &op, cbc_plain, sizeof(cbc_plain),
+		       CRYPTO_CIPHER_AES_CBC, key_args.keyslot, key_args.token,
+		       CRYPTO_CIPHER_OP_ENCRYPT, NULL, PRIME_IV_BYTES, va, phys);
+	err |= expect_build_refused(service_hdl, &op, "CBC NULL IV");
+
+	/*
+	 * The refusals must not have spent the key: a well-formed request on
+	 * the same slot still produces the expected ciphertext.
+	 */
+	if (!err)
+		err = aes_cbc_test_keyslot(service_hdl, key_args.keyslot,
+					   key_args.token, va, phys);
+
+	return err;
 }

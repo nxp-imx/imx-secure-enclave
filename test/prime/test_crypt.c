@@ -55,6 +55,30 @@ void hexdump(uint8_t buf[], uint32_t size)
 	printf("\n");
 }
 
+/*
+ * A descriptor whose lengths do not fit their fields is refused where it is
+ * built, before anything reaches the engine. prime_process_ops() does not
+ * report that through its return value -- it returns once it has stopped
+ * enqueuing -- so the refusal is read from the op's status, which a submitted
+ * op would have moved on from.
+ */
+int expect_build_refused(prime_hdl_t service_hdl, crypto_op_args_t *op,
+			 const char *what)
+{
+	crypto_op_args_t *ops_ptr = op;
+
+	op->op_status = CRYPTO_OP_COMPLETED;
+
+	(void)prime_process_ops(service_hdl, &ops_ptr, 1);
+
+	if (op->op_status != CRYPTO_OP_MSG_BUILD_FAILED) {
+		printf("%s: not refused (status %u)\n", what, op->op_status);
+		return -1;
+	}
+
+	return 0;
+}
+
 static void dump_test_params(open_service_args_t *args)
 {
 #ifdef DEBUG
@@ -248,6 +272,22 @@ static int test_32MB_memory(void *va, uint64_t phys, size_t size)
 		return -1;
 	}
 	printf("AES-256-GCM(256B) test passed\n");
+
+	/*
+	 * Refusals are decided before the engine is asked anything, so they do
+	 * not depend on how the memory was provided and run in this flow only.
+	 */
+	if (aes_iv_length_test(serv_hdl, va, phys)) {
+		prime_close_service(op_serv_args[0].service_hdl);
+		return -1;
+	}
+	printf("AES CBC/CTR IV length refusal test passed\n");
+
+	if (aes_gcm_tag_length_test(serv_hdl, va, phys)) {
+		prime_close_service(op_serv_args[0].service_hdl);
+		return -1;
+	}
+	printf("AES-GCM tag length refusal test passed\n");
 
 	if (hash_one_go_test(serv_hdl, va, phys))
 		return -1;

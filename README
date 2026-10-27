@@ -917,6 +917,26 @@ Known Limitations
   If such a case arises, it is required to ensure NVM clean-up, followed by
   board restart.
 
+- V2X PRIME
+
+  FCE key slots outlive the process that loaded them.
+  The firmware allocates a slot for every key load, and a loaded slot is
+  freed only by an explicit unload: closing the PRIME service does not free
+  it, and neither does the exit of the process. libprime unloads the slots
+  a session holds when the session is closed, including from its library
+  destructor on a normal exit. A process that is killed (SIGKILL, a crash)
+  does not reach the destructor, so the slots it held stay loaded until the
+  ELA is next powered down.
+
+  Each of the AES and HMAC caches holds 64 slots. Leaked slots reduce what
+  is left for later processes, and a load that finds no free slot fails.
+  prime_test's keyslot test loads all 64 slots of each cache, so it fails
+  after an earlier run was killed with keys still loaded; power-cycling the
+  board clears both caches.
+
+  The shared keystore between the ELE and the ELA, through which the ELE
+  pushes a key from its own key store into an FCE slot, is not supported.
+
 - i.MX8DXL DL2/i.MX8QXP C0 FIPS
   Following operations are disabled on FIPS part
   - ECIES encryption/decryption.

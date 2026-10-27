@@ -115,11 +115,17 @@ static int enqueue_ops(prime_hdl_t handle, crypto_op_args_t **ops,
 
 		/*
 		 * Re-anchor producer_req_id_index to the authoritative req_id
-		 * returned by firmware for the last op in this batch. The value
-		 * seeded at init from the FW request-id register is ambiguous
-		 * for the value 0 (it cannot tell a fresh boot from the state
-		 * where exactly one op has already completed), which otherwise
-		 * desyncs producer vs consumer on the second op after reboot.
+		 * returned by firmware for the last op in this batch.
+		 *
+		 * The value seeded at init cannot be trusted to predict it.
+		 * The firmware advances the request-id register by
+		 * PRIME_REQ_ID_DIFF for every job it completes, starting from
+		 * zero, so a register reading zero is a firmware that has
+		 * completed nothing and its first job is PRIME_REQ_ID_DIFF.
+		 * Seeded through PRIME_PRODUCE_INDEX_INIT_VAL, a zero register
+		 * predicts zero for that first job and is one step behind from
+		 * the start: the consumer then reads PRIME_REQ_ID_DIFF and is
+		 * ahead of a producer that should have been ahead of it.
 		 *
 		 * req_id already reflects the cumulative state after all nb_ops
 		 * slots in this batch (req_id == base + nb_ops * PRIME_REQ_ID_DIFF),

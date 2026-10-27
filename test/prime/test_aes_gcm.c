@@ -227,3 +227,29 @@ int aes_gcm_test(prime_hdl_t service_hdl, void *va, uint64_t phys)
 
 	return err;
 }
+
+/*
+ * The GCM tag length shares a word with the key slot, a byte below it, so a
+ * length past a block would wrap over the slot number and name a different
+ * key. It is refused where the descriptor is built; prime_process_ops() does
+ * not report that through its return value, so the refusal is read from the
+ * op's status.
+ */
+int aes_gcm_tag_length_test(prime_hdl_t service_hdl, void *va, uint64_t phys)
+{
+	aes_key_t key_args = {0};
+	crypto_op_args_t op = {0};
+	int32_t err;
+
+	err = aes_load_key(service_hdl, &key_args);
+	if (err)
+		return err;
+
+	prepare_aes_gcm_op(service_hdl, &op, key_args.keyslot, key_args.token,
+			   CRYPTO_CIPHER_OP_ENCRYPT, va, phys);
+
+	/* One byte past a block: the largest tag the request can name. */
+	op.op_aead_args.tag.len = 17;
+
+	return expect_build_refused(service_hdl, &op, "GCM 17-byte tag");
+}
