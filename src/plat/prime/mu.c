@@ -152,16 +152,13 @@ int imx_mu_send_recv(void *mu_base, void *tx_msg, void *rx_msg)
 	uint32_t result;
 	int ret;
 
-	/* Expect tx_msg, rx_msg are the same value */
-	if (rx_msg && tx_msg != rx_msg)
-		printf("tx_msg %p, rx_msg %p\n", tx_msg, rx_msg);
-
 #ifdef DEBUG
 	/* Dump TX message before sending */
 	struct prime_msg *tx = (struct prime_msg *)tx_msg;
 	struct prime_msg *rx = (struct prime_msg *)rx_msg;
 	uint32_t i;
 
+	printf("tx_msg %p, rx_msg %p\n", tx_msg, rx_msg);
 	printf("=== TX Message (size=%u) ===\n", tx->size);
 	printf("TX Header: 0x%08x\n", *((uint32_t *)tx));
 	for (i = 0; i < tx->size - 1 && i < PRIME_MAX_MSG - 1; i++)
