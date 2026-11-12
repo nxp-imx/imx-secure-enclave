@@ -81,12 +81,14 @@ uint32_t parse_cmd_prep_rsp_storage_chunk_export(struct nvm_ctx_st *nvm_ctx_para
 		goto out;
 	}
 
-	set_phy_addr_to_words(&resp->chunk_export_address,
-			      0u,
-			      plat_os_abs_data_buf(nvm_ctx_param->phdl,
-						   BLOB_START_ADDR(chunk->data,
-								   NVM_HEADER_SZ),
-						   blob_size, 0u));
+	if (set_data_buf_addr(nvm_ctx_param->phdl,
+			      &resp->chunk_export_address, NULL,
+			      BLOB_START_ADDR(chunk->data, NVM_HEADER_SZ),
+			      blob_size, 0u) != PLAT_SUCCESS) {
+		plat_os_abs_free(chunk->data);
+		plat_os_abs_free(chunk);
+		goto out;
+	}
 	resp->rsp_code = plat_sab_success_tag(nvm_ctx_param->phdl);
 	/* chunk gets freed in nvm rcv cmd engine */
 	*data = (struct nvm_chunk_hdr *)chunk;

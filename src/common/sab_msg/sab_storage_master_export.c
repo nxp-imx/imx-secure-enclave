@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: BSD-3-Clause
 /*
- * Copyright 2023, 2025 NXP
+ * Copyright 2023, 2025-2026 NXP
  */
 
 #include <errno.h>
@@ -63,13 +63,16 @@ uint32_t parse_cmd_prep_rsp_storage_master_export(struct nvm_ctx_st *nvm_ctx_par
 	 * with an error code. Process is stopped after.
 	 */
 	if (*data != NULL) {
-		set_phy_addr_to_words(&resp->key_store_export_address,
-				      0u,
-				      plat_os_abs_data_buf(nvm_ctx_param->phdl,
-							   BLOB_START_ADDR(*data,
-									   NVM_HEADER_SZ),
-							   msg->key_store_size,
-							   0u));
+		if (set_data_buf_addr(nvm_ctx_param->phdl,
+				      &resp->key_store_export_address, NULL,
+				      BLOB_START_ADDR(*data, NVM_HEADER_SZ),
+				      msg->key_store_size,
+				      0u) != PLAT_SUCCESS) {
+			plat_os_abs_free(*data);
+			*data = NULL;
+			resp->rsp_code = SAB_FAILURE_STATUS;
+			goto out;
+		}
 		resp->rsp_code = plat_sab_success_tag(nvm_ctx_param->phdl);
 	} else {
 		resp->key_store_export_address = 0;
