@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: BSD-3-Clause
 /*
- * Copyright 2023-2024 NXP
+ * Copyright 2023-2024, 2026 NXP
  */
 
 #include <string.h>
@@ -29,15 +29,12 @@ uint32_t prepare_msg_data_storage(void *phdl,
 		return SAB_ENGN_FAIL;
 
 	cmd->data_storage_handle = msg_hdl;
-	set_phy_addr_to_words(&cmd->data_address,
-			      0u,
-			      plat_os_abs_data_buf(phdl,
-						   op_args->data,
-						   op_args->data_size,
-						   (((op_args->flags
-						   & HSM_OP_DATA_STORAGE_FLAGS_STORE)
-						   == HSM_OP_DATA_STORAGE_FLAGS_STORE)
-						   ? DATA_BUF_IS_INPUT : 0u)));
+	if (set_data_buf_addr(phdl, &cmd->data_address, NULL,
+			      op_args->data,
+			      op_args->data_size,
+			      (op_args->flags & HSM_OP_DATA_STORAGE_FLAGS_STORE) ?
+			      DATA_BUF_IS_INPUT : 0u) != PLAT_SUCCESS)
+		return SAB_ENGN_FAIL;
 	cmd->data_size = op_args->data_size;
 	cmd->data_id = op_args->data_id;
 	cmd->flags = op_args->flags;
@@ -119,12 +116,11 @@ uint32_t prepare_msg_enc_data_storage(void *phdl,
 
 	cmd->data_storage_handle = msg_hdl;
 	cmd->data_id = op_args->data_id;
-	set_phy_addr_to_words(&cmd->data_address,
-			      0u,
-			      plat_os_abs_data_buf(phdl,
-						   op_args->data,
-						   op_args->data_size,
-						   DATA_BUF_IS_INPUT));
+	if (set_data_buf_addr(phdl, &cmd->data_address, NULL,
+			      op_args->data,
+			      op_args->data_size,
+			      DATA_BUF_IS_INPUT) != PLAT_SUCCESS)
+		return SAB_ENGN_FAIL;
 	cmd->data_size = op_args->data_size;
 	cmd->enc_algo = op_args->enc_algo;
 	cmd->enc_key_id = op_args->enc_key_id;
@@ -133,12 +129,11 @@ uint32_t prepare_msg_enc_data_storage(void *phdl,
 	if (!op_args->iv) {
 		cmd->iv_address = 0u;
 	} else {
-		set_phy_addr_to_words(&cmd->iv_address,
-				      0u,
-				      plat_os_abs_data_buf(phdl,
-							   op_args->iv,
-							   op_args->iv_size,
-							   DATA_BUF_IS_INPUT));
+		if (set_data_buf_addr(phdl, &cmd->iv_address, NULL,
+				      op_args->iv,
+				      op_args->iv_size,
+				      DATA_BUF_IS_INPUT) != PLAT_SUCCESS)
+			return SAB_ENGN_FAIL;
 	}
 	cmd->iv_size = op_args->iv_size;
 	cmd->flags = op_args->flags;

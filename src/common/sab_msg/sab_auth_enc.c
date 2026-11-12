@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: BSD-3-Clause
 /*
- * Copyright 2023-2024 NXP
+ * Copyright 2023-2024, 2026 NXP
  */
 
 #include "internal/hsm_auth_enc.h"
@@ -29,37 +29,34 @@ uint32_t prepare_msg_auth_enc(void *phdl,
 	cmd->cipher_handle = msg_hdl;
 	cmd->key_id = op_args->key_identifier;
 
-	if (op_args->iv_size != 0 && op_args->iv)
-		set_phy_addr_to_words(&cmd->iv_address,
-				      0u,
-				      plat_os_abs_data_buf((struct plat_os_abs_hdl *)phdl,
-							   op_args->iv,
-							   op_args->iv_size,
-							   DATA_BUF_IS_INPUT));
+	if (op_args->iv_size != 0 && op_args->iv) {
+		if (set_data_buf_addr(phdl, &cmd->iv_address, NULL,
+				      op_args->iv,
+				      op_args->iv_size,
+				      DATA_BUF_IS_INPUT) != PLAT_SUCCESS)
+			return SAB_ENGN_FAIL;
+	}
 
 	cmd->iv_size = op_args->iv_size;
 	cmd->ae_algo = op_args->ae_algo;
 	cmd->flags = op_args->flags;
-	set_phy_addr_to_words(&cmd->aad_address,
-			      0u,
-			      plat_os_abs_data_buf((struct plat_os_abs_hdl *)phdl,
-						   op_args->aad,
-						   op_args->aad_size,
-						   DATA_BUF_IS_INPUT));
+	if (set_data_buf_addr(phdl, &cmd->aad_address, NULL,
+			      op_args->aad,
+			      op_args->aad_size,
+			      DATA_BUF_IS_INPUT) != PLAT_SUCCESS)
+		return SAB_ENGN_FAIL;
 
 	cmd->aad_size = op_args->aad_size;
-	set_phy_addr_to_words(&cmd->input_address,
-			      0u,
-			      plat_os_abs_data_buf((struct plat_os_abs_hdl *)phdl,
-						   op_args->input,
-						   op_args->input_size,
-						   DATA_BUF_IS_INPUT));
-	set_phy_addr_to_words(&cmd->output_address,
-			      0u,
-			      plat_os_abs_data_buf((struct plat_os_abs_hdl *)phdl,
-						   op_args->output,
-						   op_args->output_size,
-						   0u));
+	if (set_data_buf_addr(phdl, &cmd->input_address, NULL,
+			      op_args->input,
+			      op_args->input_size,
+			      DATA_BUF_IS_INPUT) != PLAT_SUCCESS)
+		return SAB_ENGN_FAIL;
+	if (set_data_buf_addr(phdl, &cmd->output_address, NULL,
+			      op_args->output,
+			      op_args->output_size,
+			      0u) != PLAT_SUCCESS)
+		return SAB_ENGN_FAIL;
 
 	cmd->input_length = op_args->input_size;
 	cmd->output_length = op_args->output_size;
@@ -110,23 +107,22 @@ uint32_t prepare_msg_auth_enc_new(void *phdl,
 	cmd->flags = op_args->flags;
 	cmd->key_type = op_args->key_type;
 	cmd->key_size = op_args->key_size;
-	if (op_args->flags & HSM_AUTH_ENC_FLAGS_PLAINTEXT_KEY)
-		set_phy_addr_to_words(&cmd->key,
-				      0u,
-				      plat_os_abs_data_buf((struct plat_os_abs_hdl *)phdl,
-							   op_args->key,
-							   op_args->key_size,
-							   DATA_BUF_IS_INPUT));
-	else
+	if (op_args->flags & HSM_AUTH_ENC_FLAGS_PLAINTEXT_KEY) {
+		if (set_data_buf_addr(phdl, &cmd->key, NULL,
+				      op_args->key,
+				      op_args->key_size,
+				      DATA_BUF_IS_INPUT) != PLAT_SUCCESS)
+			return SAB_ENGN_FAIL;
+	} else {
 		cmd->key = op_args->key_id;
+	}
 
 	cmd->iv_size = op_args->iv_size;
-	set_phy_addr_to_words(&cmd->iv_address_in,
-			      0u,
-			      plat_os_abs_data_buf((struct plat_os_abs_hdl *)phdl,
-						   op_args->iv_in,
-						   op_args->iv_size,
-						   DATA_BUF_IS_INPUT));
+	if (set_data_buf_addr(phdl, &cmd->iv_address_in, NULL,
+			      op_args->iv_in,
+			      op_args->iv_size,
+			      DATA_BUF_IS_INPUT) != PLAT_SUCCESS)
+		return SAB_ENGN_FAIL;
 
 	if (op_args->flags & HSM_AUTH_ENC_FLAGS_GENERATE_FULL_IV  ||
 	    op_args->flags & HSM_AUTH_ENC_FLAGS_GENERATE_COUNTER_IV) {
@@ -135,51 +131,48 @@ uint32_t prepare_msg_auth_enc_new(void *phdl,
 		if (!op_args->iv_out)
 			return SAB_ENGN_FAIL;
 
-		set_phy_addr_to_words(&cmd->iv_address_out,
-				      0u,
-				      plat_os_abs_data_buf((struct plat_os_abs_hdl *)phdl,
-							   op_args->iv_out,
-							   SAB_AUTH_ENC_IV_OUT_SIZE,
-							   DATA_BUF_IS_OUTPUT));
+		if (set_data_buf_addr(phdl, &cmd->iv_address_out, NULL,
+				      op_args->iv_out,
+				      SAB_AUTH_ENC_IV_OUT_SIZE,
+				      DATA_BUF_IS_OUTPUT) != PLAT_SUCCESS) {
+			plat_os_abs_free(op_args->iv_out);
+			op_args->iv_out = NULL;
+			return SAB_ENGN_FAIL;
+		}
 	}
 
 	cmd->tag_size = op_args->tag_size;
-	set_phy_addr_to_words(&cmd->tag_address,
-			      0u,
-			      plat_os_abs_data_buf((struct plat_os_abs_hdl *)phdl,
-						   op_args->tag,
-						   op_args->tag_size,
-						   DATA_BUF_IS_IN_OUT));
+	if (set_data_buf_addr(phdl, &cmd->tag_address, NULL,
+			      op_args->tag,
+			      op_args->tag_size,
+			      DATA_BUF_IS_IN_OUT) != PLAT_SUCCESS)
+		return SAB_ENGN_FAIL;
 
 	cmd->aad_size = op_args->aad_size;
-	set_phy_addr_to_words(&cmd->aad_address,
-			      0u,
-			      plat_os_abs_data_buf((struct plat_os_abs_hdl *)phdl,
-						   op_args->aad,
-						   op_args->aad_size,
-						   DATA_BUF_IS_INPUT));
+	if (set_data_buf_addr(phdl, &cmd->aad_address, NULL,
+			      op_args->aad,
+			      op_args->aad_size,
+			      DATA_BUF_IS_INPUT) != PLAT_SUCCESS)
+		return SAB_ENGN_FAIL;
 	cmd->input_size = op_args->input_size;
-	set_phy_addr_to_words(&cmd->input_address,
-			      0u,
-			      plat_os_abs_data_buf((struct plat_os_abs_hdl *)phdl,
-						   op_args->input,
-						   op_args->input_size,
-						   DATA_BUF_IS_INPUT));
+	if (set_data_buf_addr(phdl, &cmd->input_address, NULL,
+			      op_args->input,
+			      op_args->input_size,
+			      DATA_BUF_IS_INPUT) != PLAT_SUCCESS)
+		return SAB_ENGN_FAIL;
 	cmd->output_size = op_args->output_size;
-	set_phy_addr_to_words(&cmd->output_address,
-			      0u,
-			      plat_os_abs_data_buf((struct plat_os_abs_hdl *)phdl,
-						   op_args->output,
-						   op_args->output_size,
-						   DATA_BUF_IS_OUTPUT));
+	if (set_data_buf_addr(phdl, &cmd->output_address, NULL,
+			      op_args->output,
+			      op_args->output_size,
+			      DATA_BUF_IS_OUTPUT) != PLAT_SUCCESS)
+		return SAB_ENGN_FAIL;
 
 	cmd->context_size = op_args->context_size;
-	set_phy_addr_to_words(&cmd->context_address,
-			      0u,
-			      plat_os_abs_data_buf((struct plat_os_abs_hdl *)phdl,
-						   op_args->context,
-						   op_args->context_size,
-						   DATA_BUF_IS_IN_OUT));
+	if (set_data_buf_addr(phdl, &cmd->context_address, NULL,
+			      op_args->context,
+			      op_args->context_size,
+			      DATA_BUF_IS_IN_OUT) != PLAT_SUCCESS)
+		return SAB_ENGN_FAIL;
 
 	*cmd_msg_sz = sizeof(struct sab_cmd_auth_enc_new_msg);
 	*rsp_msg_sz = sizeof(struct sab_cmd_auth_enc_new_rsp);

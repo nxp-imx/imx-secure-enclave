@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: BSD-3-Clause
 /*
- * Copyright 2023 NXP
+ * Copyright 2023, 2026 NXP
  */
 
 #include "internal/hsm_sm2_get_z.h"
@@ -27,25 +27,22 @@ uint32_t prepare_msg_sm2_get_z(void *phdl,
 
 	cmd->session_handle = msg_hdl;
 	cmd->input_address_ext = 0u;
-	set_phy_addr_to_words(&cmd->public_key_address,
-			      0u,
-			      plat_os_abs_data_buf((struct plat_os_abs_hdl *)phdl,
-						   op_args->public_key,
-						   op_args->public_key_size,
-						   DATA_BUF_IS_INPUT));
-	set_phy_addr_to_words(&cmd->id_address,
-			      0u,
-			      plat_os_abs_data_buf((struct plat_os_abs_hdl *)phdl,
-						   op_args->identifier,
-						   op_args->id_size,
-						   DATA_BUF_IS_INPUT));
+	if (set_data_buf_addr(phdl, &cmd->public_key_address, NULL,
+			      op_args->public_key,
+			      op_args->public_key_size,
+			      DATA_BUF_IS_INPUT) != PLAT_SUCCESS)
+		return SAB_ENGN_FAIL;
+	if (set_data_buf_addr(phdl, &cmd->id_address, NULL,
+			      op_args->identifier,
+			      op_args->id_size,
+			      DATA_BUF_IS_INPUT) != PLAT_SUCCESS)
+		return SAB_ENGN_FAIL;
 	cmd->output_address_ext = 0U;
-	set_phy_addr_to_words(&cmd->z_value_address,
-			      0u,
-			      plat_os_abs_data_buf((struct plat_os_abs_hdl *)phdl,
-						   op_args->z_value,
-						   op_args->z_size,
-						   0u));
+	if (set_data_buf_addr(phdl, &cmd->z_value_address, NULL,
+			      op_args->z_value,
+			      op_args->z_size,
+			      0u) != PLAT_SUCCESS)
+		return SAB_ENGN_FAIL;
 	cmd->public_key_size = op_args->public_key_size;
 	cmd->id_size = op_args->id_size;
 	cmd->z_size = op_args->z_size;

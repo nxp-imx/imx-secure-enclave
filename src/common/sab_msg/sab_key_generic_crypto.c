@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: BSD-3-Clause
 /*
- * Copyright 2023 NXP
+ * Copyright 2023, 2026 NXP
  */
 
 #include "internal/hsm_key_generic_crypto.h"
 #include "sab_messaging.h"
+#include "plat_utils.h"
 #include "sab_key_generic_crypto.h"
 
 uint32_t prepare_msg_key_generic_crypto_open(void *phdl,
@@ -102,47 +103,42 @@ uint32_t prepare_msg_key_generic_crypto(void *phdl,
 
 	cmd->key_generic_crypto_srv_handle = msg_hdl;
 	cmd->key_size = op_args->key_size;
-	set_phy_addr_to_words(&cmd->key_address,
-			      0u,
-			      plat_os_abs_data_buf((struct plat_os_abs_hdl *)phdl,
-						   op_args->key,
-						   op_args->key_size,
-						   DATA_BUF_IS_INPUT));
+	if (set_data_buf_addr(phdl, &cmd->key_address, NULL,
+			      op_args->key,
+			      op_args->key_size,
+			      DATA_BUF_IS_INPUT) != PLAT_SUCCESS)
+		return SAB_ENGN_FAIL;
 	if (op_args->iv_size != 0) {
-		set_phy_addr_to_words(&cmd->iv_address,
-				      0u,
-				      plat_os_abs_data_buf((struct plat_os_abs_hdl *)phdl,
-							   op_args->iv,
-							   op_args->iv_size,
-							   DATA_BUF_IS_INPUT));
+		if (set_data_buf_addr(phdl, &cmd->iv_address, NULL,
+				      op_args->iv,
+				      op_args->iv_size,
+				      DATA_BUF_IS_INPUT) != PLAT_SUCCESS)
+			return SAB_ENGN_FAIL;
 	} else {
 		cmd->iv_address = 0;
 	}
 
 	cmd->iv_size = op_args->iv_size;
-	set_phy_addr_to_words(&cmd->aad_address,
-			      0u,
-			      plat_os_abs_data_buf((struct plat_os_abs_hdl *)phdl,
-						   op_args->aad,
-						   op_args->aad_size,
-						   DATA_BUF_IS_INPUT));
+	if (set_data_buf_addr(phdl, &cmd->aad_address, NULL,
+			      op_args->aad,
+			      op_args->aad_size,
+			      DATA_BUF_IS_INPUT) != PLAT_SUCCESS)
+		return SAB_ENGN_FAIL;
 	cmd->aad_size = op_args->aad_size;
 	cmd->rsv = 0;
 	cmd->crypto_algo = op_args->crypto_algo;
 	cmd->flags = op_args->flags;
 	cmd->tag_size = op_args->tag_size;
-	set_phy_addr_to_words(&cmd->input_address,
-			      0u,
-			      plat_os_abs_data_buf((struct plat_os_abs_hdl *)phdl,
-						   op_args->input,
-						   op_args->input_size,
-						   DATA_BUF_IS_INPUT));
-	set_phy_addr_to_words(&cmd->output_address,
-			      0u,
-			      plat_os_abs_data_buf((struct plat_os_abs_hdl *)phdl,
-						   op_args->output,
-						   op_args->output_size,
-						   0u));
+	if (set_data_buf_addr(phdl, &cmd->input_address, NULL,
+			      op_args->input,
+			      op_args->input_size,
+			      DATA_BUF_IS_INPUT) != PLAT_SUCCESS)
+		return SAB_ENGN_FAIL;
+	if (set_data_buf_addr(phdl, &cmd->output_address, NULL,
+			      op_args->output,
+			      op_args->output_size,
+			      0u) != PLAT_SUCCESS)
+		return SAB_ENGN_FAIL;
 	cmd->input_length = op_args->input_size;
 	cmd->output_length = op_args->output_size;
 	cmd->crc = 0u;

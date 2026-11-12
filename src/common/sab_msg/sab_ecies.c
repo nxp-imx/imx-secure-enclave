@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: BSD-3-Clause
 /*
- * Copyright 2023 NXP
+ * Copyright 2023, 2026 NXP
  */
 
 #include "internal/hsm_ecies.h"
 #include "sab_messaging.h"
+#include "plat_utils.h"
 
 #include "sab_ecies.h"
 
@@ -26,40 +27,35 @@ uint32_t prepare_msg_ecies_encryption(void *phdl,
 
 	cmd->sesssion_handle = msg_hdl;
 	cmd->input_addr_ext = 0u;
-	set_phy_addr_to_words(&cmd->input_addr,
-			      0u,
-			      plat_os_abs_data_buf((struct plat_os_abs_hdl *)phdl,
-						   op_args->input,
-						   op_args->input_size,
-						   DATA_BUF_IS_INPUT));
+	if (set_data_buf_addr(phdl, &cmd->input_addr, NULL,
+			      op_args->input,
+			      op_args->input_size,
+			      DATA_BUF_IS_INPUT) != PLAT_SUCCESS)
+		return SAB_ENGN_FAIL;
 	cmd->key_addr_ext = 0u;
-	set_phy_addr_to_words(&cmd->key_addr,
-			      0u,
-			      plat_os_abs_data_buf((struct plat_os_abs_hdl *)phdl,
-						   op_args->pub_key,
-						   op_args->pub_key_size,
-						   DATA_BUF_IS_INPUT));
+	if (set_data_buf_addr(phdl, &cmd->key_addr, NULL,
+			      op_args->pub_key,
+			      op_args->pub_key_size,
+			      DATA_BUF_IS_INPUT) != PLAT_SUCCESS)
+		return SAB_ENGN_FAIL;
 	cmd->p1_addr_ext = 0u;
-	set_phy_addr_to_words(&cmd->p1_addr,
-			      0u,
-			      plat_os_abs_data_buf((struct plat_os_abs_hdl *)phdl,
-						   op_args->p1,
-						   op_args->p1_size,
-						   DATA_BUF_IS_INPUT));
+	if (set_data_buf_addr(phdl, &cmd->p1_addr, NULL,
+			      op_args->p1,
+			      op_args->p1_size,
+			      DATA_BUF_IS_INPUT) != PLAT_SUCCESS)
+		return SAB_ENGN_FAIL;
 	cmd->p2_addr_ext = 0u;
-	set_phy_addr_to_words(&cmd->p2_addr,
-			      0u,
-			      plat_os_abs_data_buf((struct plat_os_abs_hdl *)phdl,
-						   op_args->p2,
-						   op_args->p2_size,
-						   DATA_BUF_IS_INPUT));
+	if (set_data_buf_addr(phdl, &cmd->p2_addr, NULL,
+			      op_args->p2,
+			      op_args->p2_size,
+			      DATA_BUF_IS_INPUT) != PLAT_SUCCESS)
+		return SAB_ENGN_FAIL;
 	cmd->output_addr_ext = 0u;
-	set_phy_addr_to_words(&cmd->output_addr,
-			      0u,
-			      plat_os_abs_data_buf((struct plat_os_abs_hdl *)phdl,
-						   op_args->output,
-						   op_args->out_size,
-						   0u));
+	if (set_data_buf_addr(phdl, &cmd->output_addr, NULL,
+			      op_args->output,
+			      op_args->out_size,
+			      0u) != PLAT_SUCCESS)
+		return SAB_ENGN_FAIL;
 	cmd->input_size = op_args->input_size;
 	cmd->p1_size = op_args->p1_size;
 	cmd->p2_size = op_args->p2_size;
@@ -104,30 +100,26 @@ uint32_t prepare_msg_ecies_decryption(void *phdl,
 
 	cmd->cipher_handle = msg_hdl;
 	cmd->key_id = op_args->key_identifier;
-	set_phy_addr_to_words(&cmd->input_address,
-			      0u,
-			      plat_os_abs_data_buf((struct plat_os_abs_hdl *)phdl,
-						   op_args->input,
-						   op_args->input_size,
-						   DATA_BUF_IS_INPUT));
-	set_phy_addr_to_words(&cmd->p1_addr,
-			      0u,
-			      plat_os_abs_data_buf((struct plat_os_abs_hdl *)phdl,
-						   op_args->p1,
-						   op_args->p1_size,
-						   DATA_BUF_IS_INPUT));
-	set_phy_addr_to_words(&cmd->p2_addr,
-			      0u,
-			      plat_os_abs_data_buf((struct plat_os_abs_hdl *)phdl,
-						   op_args->p2,
-						   op_args->p2_size,
-						   DATA_BUF_IS_INPUT));
-	set_phy_addr_to_words(&cmd->output_address,
-			      0u,
-			      plat_os_abs_data_buf((struct plat_os_abs_hdl *)phdl,
-						   op_args->output,
-						   op_args->output_size,
-						   0u));
+	if (set_data_buf_addr(phdl, &cmd->input_address, NULL,
+			      op_args->input,
+			      op_args->input_size,
+			      DATA_BUF_IS_INPUT) != PLAT_SUCCESS)
+		return SAB_ENGN_FAIL;
+	if (set_data_buf_addr(phdl, &cmd->p1_addr, NULL,
+			      op_args->p1,
+			      op_args->p1_size,
+			      DATA_BUF_IS_INPUT) != PLAT_SUCCESS)
+		return SAB_ENGN_FAIL;
+	if (set_data_buf_addr(phdl, &cmd->p2_addr, NULL,
+			      op_args->p2,
+			      op_args->p2_size,
+			      DATA_BUF_IS_INPUT) != PLAT_SUCCESS)
+		return SAB_ENGN_FAIL;
+	if (set_data_buf_addr(phdl, &cmd->output_address, NULL,
+			      op_args->output,
+			      op_args->output_size,
+			      0u) != PLAT_SUCCESS)
+		return SAB_ENGN_FAIL;
 	cmd->input_size = op_args->input_size;
 	cmd->output_size = op_args->output_size;
 	cmd->p1_size = op_args->p1_size;

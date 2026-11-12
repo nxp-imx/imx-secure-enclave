@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: BSD-3-Clause
 /*
- * Copyright 2022-2023 NXP
+ * Copyright 2022-2023, 2026 NXP
  */
 
 #include "internal/hsm_key.h"
@@ -57,12 +57,11 @@ uint32_t prepare_msg_gen_key_ext(void *phdl,
 	cmd->key_type = op_args->key_type;
 	cmd->key_group = op_args->key_group;
 	cmd->key_info = op_args->key_info;
-	set_phy_addr_to_words(&cmd->out_key_addr,
-			      0u,
-			      plat_os_abs_data_buf((struct plat_os_abs_hdl *)phdl,
-						   op_args->out_key,
-						   op_args->out_size,
-						   DATA_BUF_IS_OUTPUT));
+	if (set_data_buf_addr(phdl, &cmd->out_key_addr, NULL,
+			      op_args->out_key,
+			      op_args->out_size,
+			      DATA_BUF_IS_OUTPUT) != PLAT_SUCCESS)
+		return SAB_ENGN_FAIL;
 
 	*cmd_msg_sz = sizeof(struct sab_cmd_generate_key_ext_msg);
 	*rsp_msg_sz = sizeof(struct sab_cmd_generate_key_ext_rsp);

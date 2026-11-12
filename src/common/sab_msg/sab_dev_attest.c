@@ -14,6 +14,7 @@
 #include "sab_messaging.h"
 
 #include "plat_os_abs.h"
+#include "plat_utils.h"
 
 static uint32_t prepare_msg_dev_attest_v1(void *phdl, void *cmd_buf, void *rsp_buf,
 					  uint32_t *cmd_msg_sz, uint32_t *rsp_msg_sz,
@@ -47,12 +48,11 @@ static uint32_t prepare_msg_dev_attest_v1(void *phdl, void *cmd_buf, void *rsp_b
 	/* Copy the get_info_response to the word,
 	 * next to response.
 	 */
-	set_phy_addr_to_words(&cmd->rsp_data_addr_lo,
-			      &cmd->rsp_data_addr_hi,
-			      plat_os_abs_data_buf((struct plat_os_abs_hdl *)phdl,
-						   (uint8_t *)&rsp_w_data->d_info,
-						   cmd->buf_sz,
-						   DATA_BUF_IS_OUTPUT));
+	if (set_data_buf_addr(phdl, &cmd->rsp_data_addr_lo, &cmd->rsp_data_addr_hi,
+			      (uint8_t *)&rsp_w_data->d_info,
+			      cmd->buf_sz,
+			      DATA_BUF_IS_OUTPUT) != PLAT_SUCCESS)
+		return SAB_ENGN_FAIL;
 
 	cmd->crc = 0u;
 
@@ -89,12 +89,11 @@ static uint32_t prepare_msg_dev_attest_v2(void *phdl, void *cmd_buf, void *rsp_b
 	 * Copy the get_info_response to the word,
 	 * next to response.
 	 */
-	set_phy_addr_to_words(&cmd->rsp_data_addr_lo,
-			      &cmd->rsp_data_addr_hi,
-			      plat_os_abs_data_buf((struct plat_os_abs_hdl *)phdl,
-						   (uint8_t *)&rsp_w_data->d_info,
-						   cmd->buf_sz,
-						   DATA_BUF_IS_OUTPUT));
+	if (set_data_buf_addr(phdl, &cmd->rsp_data_addr_lo, &cmd->rsp_data_addr_hi,
+			      (uint8_t *)&rsp_w_data->d_info,
+			      cmd->buf_sz,
+			      DATA_BUF_IS_OUTPUT) != PLAT_SUCCESS)
+		return SAB_ENGN_FAIL;
 
 	cmd->crc = 0u;
 
@@ -132,12 +131,11 @@ static uint32_t prepare_msg_dev_attest_v3(void *phdl, void *cmd_buf, void *rsp_b
 	 * Copy the get_info_response to the word,
 	 * next to response.
 	 */
-	set_phy_addr_to_words(&cmd->rsp_data_addr_lo,
-			      &cmd->rsp_data_addr_hi,
-			      plat_os_abs_data_buf((struct plat_os_abs_hdl *)phdl,
-						   (uint8_t *)&rsp_w_data->d_info,
-						   cmd->buf_sz,
-						   DATA_BUF_IS_OUTPUT));
+	if (set_data_buf_addr(phdl, &cmd->rsp_data_addr_lo, &cmd->rsp_data_addr_hi,
+			      (uint8_t *)&rsp_w_data->d_info,
+			      cmd->buf_sz,
+			      DATA_BUF_IS_OUTPUT) != PLAT_SUCCESS)
+		return SAB_ENGN_FAIL;
 
 	cmd->crc = 0u;
 

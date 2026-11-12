@@ -99,18 +99,16 @@ uint32_t prepare_msg_sign_generate(void *phdl,
 
 	cmd->sig_gen_hdl = msg_hdl;
 	cmd->key = op_args->key_identifier;
-	set_phy_addr_to_words(&cmd->message_addr,
-			      0u,
-			      plat_os_abs_data_buf((struct plat_os_abs_hdl *)phdl,
-						   op_args->message,
-						   op_args->message_size,
-						   DATA_BUF_IS_INPUT));
-	set_phy_addr_to_words(&cmd->signature_addr,
-			      0u,
-			      plat_os_abs_data_buf((struct plat_os_abs_hdl *)phdl,
-						   op_args->signature,
-						   op_args->signature_size,
-						   0u));
+	if (set_data_buf_addr(phdl, &cmd->message_addr, NULL,
+			      op_args->message,
+			      op_args->message_size,
+			      DATA_BUF_IS_INPUT) != PLAT_SUCCESS)
+		return SAB_ENGN_FAIL;
+	if (set_data_buf_addr(phdl, &cmd->signature_addr, NULL,
+			      op_args->signature,
+			      op_args->signature_size,
+			      0u) != PLAT_SUCCESS)
+		return SAB_ENGN_FAIL;
 	cmd->message_size = op_args->message_size;
 	cmd->signature_size = op_args->signature_size;
 	cmd->scheme_id = op_args->scheme_id;
@@ -122,37 +120,33 @@ uint32_t prepare_msg_sign_generate(void *phdl,
 	cmd->priv_key_size = op_args->priv_key_size;
 	if (HSM_IS_ML_DSA_SCHEME(op_args->scheme_id)) {
 		cmd->ml_dsa_ctx_size = op_args->ml_dsa_ctx_size;
-		set_phy_addr_to_words(&cmd->ml_dsa_ctx_addr,
-				      0u,
-				      plat_os_abs_data_buf((struct plat_os_abs_hdl *)phdl,
-							   op_args->ml_dsa_ctx,
-							   op_args->ml_dsa_ctx_size,
-							   DATA_BUF_IS_INPUT));
+		if (set_data_buf_addr(phdl, &cmd->ml_dsa_ctx_addr, NULL,
+				      op_args->ml_dsa_ctx,
+				      op_args->ml_dsa_ctx_size,
+				      DATA_BUF_IS_INPUT) != PLAT_SUCCESS)
+			return SAB_ENGN_FAIL;
 	} else {
 		cmd->sm2_pub_key_size = op_args->sm2_pub_key_size;
 		cmd->sm2_id_size = op_args->sm2_id_size;
-		set_phy_addr_to_words(&cmd->sm2_pub_key_addr,
-				      0u,
-				      plat_os_abs_data_buf((struct plat_os_abs_hdl *)phdl,
-							   op_args->sm2_pub_key,
-							   op_args->sm2_pub_key_size,
-							   DATA_BUF_IS_INPUT));
-		set_phy_addr_to_words(&cmd->sm2_id_addr,
-				      0u,
-				      plat_os_abs_data_buf((struct plat_os_abs_hdl *)phdl,
-							   op_args->sm2_id,
-							   op_args->sm2_id_size,
-							   DATA_BUF_IS_INPUT));
+		if (set_data_buf_addr(phdl, &cmd->sm2_pub_key_addr, NULL,
+				      op_args->sm2_pub_key,
+				      op_args->sm2_pub_key_size,
+				      DATA_BUF_IS_INPUT) != PLAT_SUCCESS)
+			return SAB_ENGN_FAIL;
+		if (set_data_buf_addr(phdl, &cmd->sm2_id_addr, NULL,
+				      op_args->sm2_id,
+				      op_args->sm2_id_size,
+				      DATA_BUF_IS_INPUT) != PLAT_SUCCESS)
+			return SAB_ENGN_FAIL;
 	}
 
 	if ((op_args->flags & HSM_OP_GENERATE_SIGN_FLAGS_PLAINTEXT_KEY) ==
 	    HSM_OP_GENERATE_SIGN_FLAGS_PLAINTEXT_KEY) {
-		set_phy_addr_to_words(&cmd->key,
-				      0u,
-				      plat_os_abs_data_buf((struct plat_os_abs_hdl *)phdl,
-							   op_args->priv_key,
-							   op_args->priv_key_size,
-							   DATA_BUF_IS_INPUT));
+		if (set_data_buf_addr(phdl, &cmd->key, NULL,
+				      op_args->priv_key,
+				      op_args->priv_key_size,
+				      DATA_BUF_IS_INPUT) != PLAT_SUCCESS)
+			return SAB_ENGN_FAIL;
 		cmd->sig_gen_hdl = 0;
 	}
 #endif

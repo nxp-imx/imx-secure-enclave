@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: BSD-3-Clause
 /*
- * Copyright 2024 NXP
+ * Copyright 2024, 2026 NXP
  */
 
 #include "internal/hsm_gc_cipher.h"
@@ -33,33 +33,29 @@ uint32_t prepare_msg_gc_cipher(void *phdl,
 	cmd->key_size = op_args->plain_key_buff_sz;
 	cmd->iv_size = op_args->iv_buff_sz;
 
-	set_phy_addr_to_words(&cmd->in_addr,
-			      0u,
-			      plat_os_abs_data_buf((struct plat_os_abs_hdl *)phdl,
-						   op_args->in_data_buff,
-						   op_args->in_data_buff_sz,
-						   DATA_BUF_IS_INPUT));
+	if (set_data_buf_addr(phdl, &cmd->in_addr, NULL,
+			      op_args->in_data_buff,
+			      op_args->in_data_buff_sz,
+			      DATA_BUF_IS_INPUT) != PLAT_SUCCESS)
+		return SAB_ENGN_FAIL;
 
-	set_phy_addr_to_words(&cmd->out_addr,
-			      0u,
-			      plat_os_abs_data_buf((struct plat_os_abs_hdl *)phdl,
-						   op_args->out_data_buff,
-						   op_args->in_data_buff_sz,
-						   DATA_BUF_IS_OUTPUT));
+	if (set_data_buf_addr(phdl, &cmd->out_addr, NULL,
+			      op_args->out_data_buff,
+			      op_args->in_data_buff_sz,
+			      DATA_BUF_IS_OUTPUT) != PLAT_SUCCESS)
+		return SAB_ENGN_FAIL;
 
-	set_phy_addr_to_words(&cmd->key_addr,
-			      0u,
-			      plat_os_abs_data_buf((struct plat_os_abs_hdl *)phdl,
-						   op_args->plain_key_buff,
-						   op_args->plain_key_buff_sz,
-						   DATA_BUF_IS_INPUT));
+	if (set_data_buf_addr(phdl, &cmd->key_addr, NULL,
+			      op_args->plain_key_buff,
+			      op_args->plain_key_buff_sz,
+			      DATA_BUF_IS_INPUT) != PLAT_SUCCESS)
+		return SAB_ENGN_FAIL;
 
-	set_phy_addr_to_words(&cmd->iv_addr,
-			      0u,
-			      plat_os_abs_data_buf((struct plat_os_abs_hdl *)phdl,
-						   op_args->iv_buff,
-						   op_args->iv_buff_sz,
-						   DATA_BUF_IS_INPUT));
+	if (set_data_buf_addr(phdl, &cmd->iv_addr, NULL,
+			      op_args->iv_buff,
+			      op_args->iv_buff_sz,
+			      DATA_BUF_IS_INPUT) != PLAT_SUCCESS)
+		return SAB_ENGN_FAIL;
 
 	*cmd_msg_sz = sizeof(struct sab_cmd_gc_cipher_msg);
 	*rsp_msg_sz = sizeof(struct sab_cmd_gc_cipher_rsp);

@@ -30,12 +30,11 @@ uint32_t prepare_msg_extend_seed(void *phdl,
 		return SAB_ENGN_FAIL;
 
 	cmd->rng_handle = msg_hdl;
-	set_phy_addr_to_words(cmd->entropy,
-			      0u,
-			      plat_os_abs_data_buf(phdl,
-						   (uint8_t *)op_args->entropy,
-						   op_args->entropy_size,
-						   DATA_BUF_IS_INPUT));
+	if (set_data_buf_addr(phdl, cmd->entropy, NULL,
+			      (uint8_t *)op_args->entropy,
+			      op_args->entropy_size,
+			      DATA_BUF_IS_INPUT) != PLAT_SUCCESS)
+		return SAB_ENGN_FAIL;
 
 	*cmd_msg_sz = sizeof(struct sab_cmd_extend_seed_msg);
 	*rsp_msg_sz = sizeof(struct sab_cmd_extend_seed_rsp);
@@ -69,20 +68,18 @@ uint32_t prepare_msg_get_rng(void *phdl,
 #ifdef PSA_COMPLIANT
 	cmd->flags = op_args->flags;
 
-	set_phy_addr_to_words(&cmd->rnd_addr,
-			      0u,
-			      plat_os_abs_data_buf(phdl,
-						   op_args->output,
-						   op_args->random_size,
-						   DATA_BUF_IS_OUTPUT));
+	if (set_data_buf_addr(phdl, &cmd->rnd_addr, NULL,
+			      op_args->output,
+			      op_args->random_size,
+			      DATA_BUF_IS_OUTPUT) != PLAT_SUCCESS)
+		return SAB_ENGN_FAIL;
 #else
 	cmd->rng_handle = msg_hdl;
-	set_phy_addr_to_words(&cmd->rnd_addr,
-			      0u,
-			      plat_os_abs_data_buf(phdl,
-						   op_args->output,
-						   op_args->random_size,
-						   DATA_BUF_IS_OUTPUT));
+	if (set_data_buf_addr(phdl, &cmd->rnd_addr, NULL,
+			      op_args->output,
+			      op_args->random_size,
+			      DATA_BUF_IS_OUTPUT) != PLAT_SUCCESS)
+		return SAB_ENGN_FAIL;
 #endif
 	cmd->rnd_size = op_args->random_size;
 

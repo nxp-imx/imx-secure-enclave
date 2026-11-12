@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: BSD-3-Clause
 /*
- * Copyright 2022-2023 NXP
+ * Copyright 2022-2023, 2026 NXP
  */
 
 #include "internal/hsm_key_recovery.h"
@@ -29,12 +29,11 @@ uint32_t prepare_msg_key_recovery(void *phdl,
 	cmd->key_store_handle = msg_hdl;
 	cmd->key_identifier = op_args->key_identifier;
 	cmd->out_key_addr_ext = 0u;
-	set_phy_addr_to_words(&cmd->out_key_addr,
-			      0u,
-			      plat_os_abs_data_buf((struct plat_os_abs_hdl *)phdl,
-						   op_args->out_key,
-						   op_args->out_key_size,
-						   DATA_BUF_IS_OUTPUT));
+	if (set_data_buf_addr(phdl, &cmd->out_key_addr, NULL,
+			      op_args->out_key,
+			      op_args->out_key_size,
+			      DATA_BUF_IS_OUTPUT) != PLAT_SUCCESS)
+		return SAB_ENGN_FAIL;
 
 	cmd->out_key_size = op_args->out_key_size;
 #ifndef PSA_COMPLIANT

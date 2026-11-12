@@ -209,6 +209,12 @@ uint32_t plat_os_abs_get_soc_info(struct plat_os_abs_hdl *phdl,
  * \param flags data buffer options as described above. Interpreted as a bit-field.
  *
  * \return the address to be inserted in the message to Secure-Enclave Platform, to indicate him this buffer.
+ *
+ * Deprecated, do not use in new code: a set-up failure is returned as address
+ * 0, which a command cannot tell apart from an absent buffer, so a caller
+ * ends up sending the command with a NULL buffer. Use
+ * plat_os_abs_data_buf_v2(), or set_data_buf_addr() in message builders.
+ * Kept only because the symbol is exported by the shared libraries.
  */
 uint64_t plat_os_abs_data_buf(struct plat_os_abs_hdl *phdl, uint8_t *src, uint32_t size, uint32_t flags);
 #define DATA_BUF_IS_OUTPUT        0x00u

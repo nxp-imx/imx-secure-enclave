@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: BSD-3-Clause
 /*
- * Copyright 2023 NXP
+ * Copyright 2023, 2026 NXP
  */
 
 #include "internal/hsm_gc_akey_gen.h"
@@ -29,26 +29,23 @@ uint32_t prepare_msg_gc_akey_gen(void *phdl,
 
 	cmd->buffers_addr_msb = 0u;
 
-	set_phy_addr_to_words(&cmd->modulus_addr,
-			      0u,
-			      plat_os_abs_data_buf((struct plat_os_abs_hdl *)phdl,
-						   op_args->modulus,
-						   op_args->modulus_size,
-						   DATA_BUF_IS_OUTPUT));
+	if (set_data_buf_addr(phdl, &cmd->modulus_addr, NULL,
+			      op_args->modulus,
+			      op_args->modulus_size,
+			      DATA_BUF_IS_OUTPUT) != PLAT_SUCCESS)
+		return SAB_ENGN_FAIL;
 
-	set_phy_addr_to_words(&cmd->priv_buff_addr,
-			      0u,
-			      plat_os_abs_data_buf((struct plat_os_abs_hdl *)phdl,
-						   op_args->priv_buff,
-						   op_args->priv_buff_size,
-						   DATA_BUF_IS_OUTPUT));
+	if (set_data_buf_addr(phdl, &cmd->priv_buff_addr, NULL,
+			      op_args->priv_buff,
+			      op_args->priv_buff_size,
+			      DATA_BUF_IS_OUTPUT) != PLAT_SUCCESS)
+		return SAB_ENGN_FAIL;
 
-	set_phy_addr_to_words(&cmd->pub_buff_addr,
-			      0u,
-			      plat_os_abs_data_buf((struct plat_os_abs_hdl *)phdl,
-						   op_args->pub_buff,
-						   op_args->pub_buff_size,
-						   DATA_BUF_IS_INPUT));
+	if (set_data_buf_addr(phdl, &cmd->pub_buff_addr, NULL,
+			      op_args->pub_buff,
+			      op_args->pub_buff_size,
+			      DATA_BUF_IS_INPUT) != PLAT_SUCCESS)
+		return SAB_ENGN_FAIL;
 
 	cmd->modulus_size = op_args->modulus_size;
 	cmd->priv_buff_size = op_args->priv_buff_size;

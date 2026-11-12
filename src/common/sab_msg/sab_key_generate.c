@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: BSD-3-Clause
 /*
- * Copyright 2022-2024 NXP
+ * Copyright 2022-2024, 2026 NXP
  */
 
 #include "internal/hsm_key.h"
@@ -40,12 +40,11 @@ uint32_t prepare_msg_generatekey(void *phdl,
 
 	if ((op_args->flags & HSM_OP_KEY_GENERATION_FLAGS_PLAINTEXT_KEY) ==
 	    HSM_OP_KEY_GENERATION_FLAGS_PLAINTEXT_KEY) {
-		set_phy_addr_to_words(&cmd->key,
-				      0u,
-				      plat_os_abs_data_buf((struct plat_os_abs_hdl *)phdl,
-							   op_args->priv_out_key,
-							   op_args->priv_out_key_sz,
-							   DATA_BUF_IS_OUTPUT));
+		if (set_data_buf_addr(phdl, &cmd->key, NULL,
+				      op_args->priv_out_key,
+				      op_args->priv_out_key_sz,
+				      DATA_BUF_IS_OUTPUT) != PLAT_SUCCESS)
+			return SAB_ENGN_FAIL;
 	} else {
 		cmd->key_management_handle = msg_hdl;
 
@@ -59,12 +58,11 @@ uint32_t prepare_msg_generatekey(void *phdl,
 	cmd->permitted_algo = op_args->permitted_algo;
 	cmd->key_lifecycle = op_args->key_lifecycle;
 #endif
-	set_phy_addr_to_words(&cmd->pub_key_addr,
-			      0u,
-			      plat_os_abs_data_buf((struct plat_os_abs_hdl *)phdl,
-						   op_args->out_key,
-						   op_args->out_size,
-						   DATA_BUF_IS_OUTPUT));
+	if (set_data_buf_addr(phdl, &cmd->pub_key_addr, NULL,
+			      op_args->out_key,
+			      op_args->out_size,
+			      DATA_BUF_IS_OUTPUT) != PLAT_SUCCESS)
+		return SAB_ENGN_FAIL;
 
 	*cmd_msg_sz = sizeof(struct sab_cmd_generate_key_msg);
 	*rsp_msg_sz = sizeof(struct sab_cmd_generate_key_rsp);

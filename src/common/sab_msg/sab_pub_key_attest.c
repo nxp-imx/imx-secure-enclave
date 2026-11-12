@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: BSD-3-Clause
 /*
- * Copyright 2023-2024 NXP
+ * Copyright 2023-2024, 2026 NXP
  */
 
 #include "internal/hsm_pub_key_attest.h"
@@ -29,18 +29,16 @@ uint32_t prepare_msg_pub_key_attest(void *phdl,
 	cmd->key_identifier = op_args->key_identifier;
 	cmd->key_attestation_id = op_args->key_attestation_id;
 	cmd->attest_algo = op_args->attest_algo;
-	set_phy_addr_to_words(&cmd->auth_challenge_addr,
-			      0u,
-			      plat_os_abs_data_buf((struct plat_os_abs_hdl *)phdl,
-						   op_args->auth_challenge,
-						   op_args->auth_challenge_size,
-						   DATA_BUF_IS_INPUT));
-	set_phy_addr_to_words(&cmd->certificate_addr,
-			      0u,
-			      plat_os_abs_data_buf((struct plat_os_abs_hdl *)phdl,
-						   op_args->certificate,
-						   op_args->certificate_size,
-						   DATA_BUF_IS_OUTPUT));
+	if (set_data_buf_addr(phdl, &cmd->auth_challenge_addr, NULL,
+			      op_args->auth_challenge,
+			      op_args->auth_challenge_size,
+			      DATA_BUF_IS_INPUT) != PLAT_SUCCESS)
+		return SAB_ENGN_FAIL;
+	if (set_data_buf_addr(phdl, &cmd->certificate_addr, NULL,
+			      op_args->certificate,
+			      op_args->certificate_size,
+			      DATA_BUF_IS_OUTPUT) != PLAT_SUCCESS)
+		return SAB_ENGN_FAIL;
 	cmd->auth_challenge_size = op_args->auth_challenge_size;
 	cmd->certificate_size = op_args->certificate_size;
 

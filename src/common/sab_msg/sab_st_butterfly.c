@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: BSD-3-Clause
 /*
- * Copyright 2023 NXP
+ * Copyright 2023, 2026 NXP
  */
 
 #include "internal/hsm_st_butterfly.h"
 #include "sab_messaging.h"
+#include "plat_utils.h"
 
 #include "sab_st_butterfly.h"
 
@@ -27,35 +28,31 @@ uint32_t prepare_msg_st_butterfly(void *phdl,
 	cmd->key_management_handle = msg_hdl;
 	cmd->key_identifier = op_args->key_identifier;
 	cmd->exp_fct_key_identifier = op_args->expansion_fct_key_identifier;
-	set_phy_addr_to_words(&cmd->exp_fct_input_address,
-			      0u,
-			      plat_os_abs_data_buf((struct plat_os_abs_hdl *)phdl,
-						   op_args->expansion_fct_input,
-						   op_args->expansion_fct_input_size,
-						   DATA_BUF_IS_INPUT));
-	set_phy_addr_to_words(&cmd->hash_value_address,
-			      0u,
-			      plat_os_abs_data_buf((struct plat_os_abs_hdl *)phdl,
-						   op_args->hash_value,
-						   op_args->hash_value_size,
-						   DATA_BUF_IS_INPUT));
-	set_phy_addr_to_words(&cmd->pr_reconst_value_address,
-			      0u,
-			      plat_os_abs_data_buf((struct plat_os_abs_hdl *)phdl,
-						   op_args->pr_reconstruction_value,
-						   op_args->pr_reconstruction_value_size,
-						   DATA_BUF_IS_INPUT));
+	if (set_data_buf_addr(phdl, &cmd->exp_fct_input_address, NULL,
+			      op_args->expansion_fct_input,
+			      op_args->expansion_fct_input_size,
+			      DATA_BUF_IS_INPUT) != PLAT_SUCCESS)
+		return SAB_ENGN_FAIL;
+	if (set_data_buf_addr(phdl, &cmd->hash_value_address, NULL,
+			      op_args->hash_value,
+			      op_args->hash_value_size,
+			      DATA_BUF_IS_INPUT) != PLAT_SUCCESS)
+		return SAB_ENGN_FAIL;
+	if (set_data_buf_addr(phdl, &cmd->pr_reconst_value_address, NULL,
+			      op_args->pr_reconstruction_value,
+			      op_args->pr_reconstruction_value_size,
+			      DATA_BUF_IS_INPUT) != PLAT_SUCCESS)
+		return SAB_ENGN_FAIL;
 	cmd->exp_fct_input_size = op_args->expansion_fct_input_size;
 	cmd->hash_value_size = op_args->hash_value_size;
 	cmd->pr_reconst_value_size = op_args->pr_reconstruction_value_size;
 	cmd->flags = op_args->flags;
 	cmd->dest_key_identifier = *op_args->dest_key_identifier;
-	set_phy_addr_to_words(&cmd->output_address,
-			      0u,
-			      plat_os_abs_data_buf((struct plat_os_abs_hdl *)phdl,
-						   op_args->output,
-						   op_args->output_size,
-						   0u));
+	if (set_data_buf_addr(phdl, &cmd->output_address, NULL,
+			      op_args->output,
+			      op_args->output_size,
+			      0u) != PLAT_SUCCESS)
+		return SAB_ENGN_FAIL;
 	cmd->output_size = op_args->output_size;
 	cmd->key_type = op_args->key_type;
 	cmd->exp_fct_algorithm = op_args->expansion_fct_algo;

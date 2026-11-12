@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: BSD-3-Clause
 /*
- * Copyright 2023-2024 NXP
+ * Copyright 2023-2024, 2026 NXP
  */
 
 #include "internal/hsm_gc_acrypto.h"
@@ -33,62 +33,43 @@ uint32_t prepare_msg_gc_acrypto(void *phdl,
 	cmd->flags = op_args->flags;
 	cmd->key_size = op_args->bit_key_sz;
 
-	if (cmd->op_mode == HSM_GC_ACRYPTO_OP_MODE_DECRYPT)
-		set_phy_addr_to_words(&cmd->data_buff1_addr,
-				      0u,
-				      plat_os_abs_data_buf((struct plat_os_abs_hdl *)phdl,
-							   op_args->data_buff1,
-							   op_args->data_buff1_size,
-							   DATA_BUF_IS_OUTPUT));
-	else
-		set_phy_addr_to_words(&cmd->data_buff1_addr,
-				      0u,
-				      plat_os_abs_data_buf((struct plat_os_abs_hdl *)phdl,
-							   op_args->data_buff1,
-							   op_args->data_buff1_size,
-							   DATA_BUF_IS_INPUT));
+	if (set_data_buf_addr(phdl, &cmd->data_buff1_addr, NULL,
+			      op_args->data_buff1,
+			      op_args->data_buff1_size,
+			      cmd->op_mode == HSM_GC_ACRYPTO_OP_MODE_DECRYPT ?
+			      DATA_BUF_IS_OUTPUT : DATA_BUF_IS_INPUT) != PLAT_SUCCESS)
+		return SAB_ENGN_FAIL;
 
-	if (cmd->op_mode == HSM_GC_ACRYPTO_OP_MODE_DECRYPT ||
-	    cmd->op_mode == HSM_GC_ACRYPTO_OP_MODE_SIGN_VER)
-		set_phy_addr_to_words(&cmd->data_buff2_addr,
-				      0u,
-				      plat_os_abs_data_buf((struct plat_os_abs_hdl *)phdl,
-							   op_args->data_buff2,
-							   op_args->data_buff2_size,
-							   DATA_BUF_IS_INPUT));
-	else
-		set_phy_addr_to_words(&cmd->data_buff2_addr,
-				      0u,
-				      plat_os_abs_data_buf((struct plat_os_abs_hdl *)phdl,
-							   op_args->data_buff2,
-							   op_args->data_buff2_size,
-							   DATA_BUF_IS_OUTPUT));
+	if (set_data_buf_addr(phdl, &cmd->data_buff2_addr, NULL,
+			      op_args->data_buff2,
+			      op_args->data_buff2_size,
+			      cmd->op_mode == HSM_GC_ACRYPTO_OP_MODE_DECRYPT ||
+			      cmd->op_mode == HSM_GC_ACRYPTO_OP_MODE_SIGN_VER ?
+			      DATA_BUF_IS_INPUT : DATA_BUF_IS_OUTPUT) != PLAT_SUCCESS)
+		return SAB_ENGN_FAIL;
 
-	set_phy_addr_to_words(&cmd->key_buff1_addr,
-			      0u,
-			      plat_os_abs_data_buf((struct plat_os_abs_hdl *)phdl,
-						   op_args->key_buff1,
-						   op_args->key_buff1_size,
-						   DATA_BUF_IS_INPUT));
+	if (set_data_buf_addr(phdl, &cmd->key_buff1_addr, NULL,
+			      op_args->key_buff1,
+			      op_args->key_buff1_size,
+			      DATA_BUF_IS_INPUT) != PLAT_SUCCESS)
+		return SAB_ENGN_FAIL;
 
-	set_phy_addr_to_words(&cmd->key_buff2_addr,
-			      0u,
-			      plat_os_abs_data_buf((struct plat_os_abs_hdl *)phdl,
-						   op_args->key_buff2,
-						   op_args->key_buff2_size,
-						   DATA_BUF_IS_INPUT));
+	if (set_data_buf_addr(phdl, &cmd->key_buff2_addr, NULL,
+			      op_args->key_buff2,
+			      op_args->key_buff2_size,
+			      DATA_BUF_IS_INPUT) != PLAT_SUCCESS)
+		return SAB_ENGN_FAIL;
 
 	cmd->data_buff1_size = op_args->data_buff1_size;
 	cmd->data_buff2_size = op_args->data_buff2_size;
 	cmd->key_buff1_size = op_args->key_buff1_size;
 	cmd->key_buff2_size = op_args->key_buff2_size;
 
-	set_phy_addr_to_words(&cmd->rsa_label_addr,
-			      0u,
-			      plat_os_abs_data_buf((struct plat_os_abs_hdl *)phdl,
-						   op_args->rsa_label,
-						   op_args->rsa_label_size,
-						   DATA_BUF_IS_INPUT));
+	if (set_data_buf_addr(phdl, &cmd->rsa_label_addr, NULL,
+			      op_args->rsa_label,
+			      op_args->rsa_label_size,
+			      DATA_BUF_IS_INPUT) != PLAT_SUCCESS)
+		return SAB_ENGN_FAIL;
 
 	cmd->rsa_label_size = op_args->rsa_label_size;
 	cmd->rsa_salt_len = op_args->rsa_salt_len;

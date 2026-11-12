@@ -11,6 +11,7 @@
 #include "sab_messaging.h"
 
 #include "plat_os_abs.h"
+#include "plat_utils.h"
 
 extern uint8_t g_nvm_header_sz;
 
@@ -36,13 +37,11 @@ uint32_t prepare_msg_storage_master_import(void *phdl,
 	if (!msg->key_store_size)
 		return SAB_ENGN_FAIL;
 
-	set_phy_addr_to_words(&msg->key_store_address,
-			      0u,
-			      plat_os_abs_data_buf((struct plat_os_abs_hdl *)phdl,
-						   BLOB_START_ADDR(data,
-								   g_nvm_header_sz),
-						   msg->key_store_size,
-						   DATA_BUF_IS_INPUT));
+	if (set_data_buf_addr(phdl, &msg->key_store_address, NULL,
+			      BLOB_START_ADDR(data, g_nvm_header_sz),
+			      msg->key_store_size,
+			      DATA_BUF_IS_INPUT) != PLAT_SUCCESS)
+		return SAB_ENGN_FAIL;
 
 
 	*cmd_msg_sz = sizeof(struct sab_cmd_key_store_import_msg);

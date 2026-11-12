@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: BSD-3-Clause
 /*
- * Copyright 2022-2025 NXP
+ * Copyright 2022-2026 NXP
  */
 
 #include "internal/hsm_managekey.h"
@@ -35,12 +35,11 @@ uint32_t prepare_msg_managekey(void *phdl,
 	cmd->key_type = op_args->key_type;
 	cmd->key_group = op_args->key_group;
 	cmd->key_info = op_args->key_info;
-	set_phy_addr_to_words(&cmd->input_data_addr,
-			      0u,
-			      plat_os_abs_data_buf((struct plat_os_abs_hdl *)phdl,
-						   op_args->input_data,
-						   op_args->input_size,
-						   DATA_BUF_IS_INPUT));
+	if (set_data_buf_addr(phdl, &cmd->input_data_addr, NULL,
+			      op_args->input_data,
+			      op_args->input_size,
+			      DATA_BUF_IS_INPUT) != PLAT_SUCCESS)
+		return SAB_ENGN_FAIL;
 
 	*cmd_msg_sz = sizeof(struct sab_cmd_manage_key_msg);
 	*rsp_msg_sz = sizeof(struct sab_cmd_manage_key_rsp);
@@ -95,12 +94,11 @@ uint32_t prepare_msg_managekey_ext(void *phdl,
 	cmd->key_type = op_args->key_type;
 	cmd->key_group = op_args->key_group;
 	cmd->key_info = op_args->key_info;
-	set_phy_addr_to_words(&cmd->input_data_addr,
-			      0u,
-			      plat_os_abs_data_buf((struct plat_os_abs_hdl *)phdl,
-						   op_args->input_data,
-						   op_args->input_size,
-						   DATA_BUF_IS_INPUT));
+	if (set_data_buf_addr(phdl, &cmd->input_data_addr, NULL,
+			      op_args->input_data,
+			      op_args->input_size,
+			      DATA_BUF_IS_INPUT) != PLAT_SUCCESS)
+		return SAB_ENGN_FAIL;
 
 	cmd->min_mac_len = op_args->min_mac_len;
 	cmd->reserved[0] = op_args->reserved[0];

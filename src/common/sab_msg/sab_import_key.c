@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: BSD-3-Clause
 /*
- * Copyright 2022-2023 NXP
+ * Copyright 2022-2023, 2026 NXP
  */
 
 #include "internal/hsm_importkey.h"
@@ -31,12 +31,11 @@ uint32_t prepare_msg_importkey(void *phdl,
 	if (!(cmd->flags & HSM_OP_IMPORT_KEY_INPUT_E2GO_TLV))
 		cmd->key_group = op_args->key_group;
 
-	set_phy_addr_to_words(&cmd->input_lsb_addr,
-			      0u,
-			      plat_os_abs_data_buf((struct plat_os_abs_hdl *)phdl,
-						   op_args->input_lsb_addr,
-						   op_args->input_size,
-						   DATA_BUF_IS_INPUT));
+	if (set_data_buf_addr(phdl, &cmd->input_lsb_addr, NULL,
+			      op_args->input_lsb_addr,
+			      op_args->input_size,
+			      DATA_BUF_IS_INPUT) != PLAT_SUCCESS)
+		return SAB_ENGN_FAIL;
 	cmd->input_size = op_args->input_size;
 
 	*cmd_msg_sz = sizeof(struct sab_cmd_import_key_msg);
