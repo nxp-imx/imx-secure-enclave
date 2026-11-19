@@ -2,32 +2,32 @@
   "SPDXID": "SPDXRef-DOCUMENT",
   "spdxVersion": "SPDX-2.3",
   "creationInfo": {
-    "created": "2026-08-26T02:35:58Z",
+    "created": "2026-11-15T12:42:40Z",
     "creators": [
       "Organization: NXP"
     ],
     "licenseListVersion": "3.28"
   },
-  "name": "imx-secure-enclave-lf-6.18.37-2.1.0",
+  "name": "imx-secure-enclave-lf-6.18.54-2.2.0",
   "dataLicense": "CC0-1.0",
-  "documentNamespace": "https://nxp.com/spdx/822c66c1-001e-4f3f-b266-054d9f8d4cad",
+  "documentNamespace": "https://nxp.com/spdx/f8c7bf9c-2732-4510-9927-b6876c36291e",
   "packages": [
     {
-      "SPDXID": "SPDXRef-package-822c66c1-001e-4f3f-b266-054d9f8d4cad",
+      "SPDXID": "SPDXRef-package-f8c7bf9c-2732-4510-9927-b6876c36291e",
       "name": "imx-secure-enclave",
-      "versionInfo": "lf-6.18.37-2.1.0",
-      "licenseConcluded": "BSD-3-Clause",
-      "licenseDeclared": "BSD-3-Clause",
-      "downloadLocation": "https://github.com/nxp-imx/imx-secure-enclave.git -b lf-6.18.37-2.1.0",
+      "versionInfo": "lf-6.18.54-2.2.0",
+      "licenseConcluded": "(BSD-3-Clause)",
+      "licenseDeclared": "(BSD-3-Clause)",
+      "downloadLocation": "https://github.com/nxp-imx/imx-secure-enclave.git -b lf-6.18.54-2.2.0",
       "originator": "Organization: NXP",
       "supplier": "NOASSERTION",
       "externalRefs": [],
       "filesAnalyzed": false
     },
     {
-      "SPDXID": "SPDXRef-package-822c66c1-001e-4f3f-b266-054d9f8d4cad---e536d8ef-a2e1-4d12-9bb2-705d1166e06f",
+      "SPDXID": "SPDXRef-package-127e1332-3b55-418e-abe8-ea1eb33938ee",
       "name": "mbed TLS",
-      "versionInfo": "v3.6.5",
+      "versionInfo": "3.6.5",
       "licenseConcluded": "Apache-2.0",
       "licenseDeclared": "Apache-2.0",
       "homepage": "https://www.trustedfirmware.org/",
@@ -42,19 +42,29 @@
         },
         {
           "referenceCategory": "SECURITY",
+          "referenceLocator": "cpe:2.3:a:arm_ltd:mbedtls_formerly_polarssl:3.6.5:*:*:*:*:*:*:*",
+          "referenceType": "cpe23Type"
+        },
+        {
+          "referenceCategory": "SECURITY",
           "referenceLocator": "cpe:2.3:a:mbed:mbedtls:3.6.5:*:*:*:*:*:*:*",
           "referenceType": "cpe23Type"
         },
         {
           "referenceCategory": "SECURITY",
-          "referenceLocator": "cpe:2.3:o:arm:mbed_tls:3.6.5:*:*:*:*:*:*:*",
+          "referenceLocator": "cpe:2.3:a:polarssl:polarssl:3.6.5:*:*:*:*:*:*:*",
+          "referenceType": "cpe23Type"
+        },
+        {
+          "referenceCategory": "SECURITY",
+          "referenceLocator": "cpe:2.3:a:trustedfirmware:mbed_tls:3.6.5:*:*:*:*:*:*:*",
           "referenceType": "cpe23Type"
         }
       ],
       "filesAnalyzed": false
     },
     {
-      "SPDXID": "SPDXRef-package-822c66c1-001e-4f3f-b266-054d9f8d4cad---8420f039-09f7-4a30-9cda-59128844008f",
+      "SPDXID": "SPDXRef-package-8420f039-09f7-4a30-9cda-59128844008f",
       "name": "OpenSSL",
       "versionInfo": "3.5.4",
       "licenseConcluded": "Apache-2.0",
@@ -97,18 +107,18 @@
     {
       "spdxElementId": "SPDXRef-DOCUMENT",
       "relationshipType": "DESCRIBES",
-      "relatedSpdxElement": "SPDXRef-package-822c66c1-001e-4f3f-b266-054d9f8d4cad"
+      "relatedSpdxElement": "SPDXRef-package-f8c7bf9c-2732-4510-9927-b6876c36291e"
     },
     {
-      "spdxElementId": "SPDXRef-package-822c66c1-001e-4f3f-b266-054d9f8d4cad",
+      "spdxElementId": "SPDXRef-package-f8c7bf9c-2732-4510-9927-b6876c36291e",
       "relationshipType": "OTHER",
-      "relatedSpdxElement": "SPDXRef-package-822c66c1-001e-4f3f-b266-054d9f8d4cad---8420f039-09f7-4a30-9cda-59128844008f",
+      "relatedSpdxElement": "SPDXRef-package-127e1332-3b55-418e-abe8-ea1eb33938ee",
       "comment": "Separate Work"
     },
     {
-      "spdxElementId": "SPDXRef-package-822c66c1-001e-4f3f-b266-054d9f8d4cad",
+      "spdxElementId": "SPDXRef-package-f8c7bf9c-2732-4510-9927-b6876c36291e",
       "relationshipType": "OTHER",
-      "relatedSpdxElement": "SPDXRef-package-822c66c1-001e-4f3f-b266-054d9f8d4cad---e536d8ef-a2e1-4d12-9bb2-705d1166e06f",
+      "relatedSpdxElement": "SPDXRef-package-8420f039-09f7-4a30-9cda-59128844008f",
       "comment": "Separate Work"
     }
   ]
