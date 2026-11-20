@@ -38,6 +38,11 @@ typedef enum {
 	//!< Service close operation failed
 	PRIME_ERROR = 5,
 	//!< Generic error (unspecified failure)
+	PRIME_ERR_BUSY = 6,
+	//!< Engine request FIFO full, nothing submitted; the call can be retried
+	PRIME_ERR_FW_STATUS = 7,
+	//!< Engine completed the operation with an error; status_code and
+	//!< error_info are left in the operation's status buffer
 } prime_err_t;
 
 /**

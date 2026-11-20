@@ -169,11 +169,21 @@ prime_err_t prime_mac_init(prime_hdl_t service_hdl, hmac_key_t *args);
  *
  * Computes a hash digest over the input buffer in a single FCE operation.
  *
+ * The operation completes before the call returns. Its status buffer is
+ * the one the caller allocates behind the digest, at
+ * args->output + ALIGN_UP(args->output_size, 64), and after the call it
+ * holds the status_code and error_info the FCE reported, as it does for
+ * an operation submitted through prime_process_ops().
+ *
  * @param[in] service_hdl Handle to the PRIME service session
  * @param[in] args        Pointer to hash one go arguments
  *
  * @return PRIME_ERR_NONE on success
- * @return PRIME_ERR_INVALID_PARAM if parameters are invalid or NULL
+ * @return PRIME_ERR_INVALID_PARAM if parameters are invalid or NULL, or the
+ *         operation could not be built from them
+ * @return PRIME_ERR_BUSY if the engine FIFO was full; nothing was submitted
+ * @return PRIME_ERR_FW_STATUS if the FCE reported an error; read
+ *         status_code and error_info from the status buffer
  * @return PRIME_ERROR on other errors
  */
 prime_err_t prime_hash_one_go(prime_hdl_t service_hdl,

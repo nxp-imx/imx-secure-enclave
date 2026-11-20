@@ -27,6 +27,8 @@
 #include <stdint.h>
 #include "sab_prime_mac.h"
 #include "sab_prime_process_msg.h"
+#include "mu_regs.h"
+#include "internal/cache.h"
 
 static const uint32_t hash_digest_sz[] = {
 	[CRYPTO_HASH_SHA2_256] = PRIME_HASH_DIGEST_SZ_SHA256,
@@ -40,8 +42,16 @@ static const uint32_t hash_digest_sz[] = {
  * @service_hdl: handle to an open PRIME service session
  * @args:        pointer to hash one go arguments
  *
- * Return: PRIME_ERR_NONE on success, PRIME_ERR_INVALID_PARAM on bad args,
- *         PRIME_ERROR on failure.
+ * The op is built here, so its op_status never reaches the caller; it is
+ * turned into the return value instead. The status buffer is the caller's
+ * own memory behind the digest and keeps what the FCE wrote, so on
+ * PRIME_ERR_FW_STATUS the caller reads status_code and error_info there,
+ * as it does for the other operations.
+ *
+ * Return: PRIME_ERR_NONE on success, PRIME_ERR_INVALID_PARAM on bad args
+ *         or an op that could not be built, PRIME_ERR_BUSY when the engine
+ *         FIFO was full, PRIME_ERR_FW_STATUS when the FCE reported an
+ *         error, PRIME_ERROR on other failures.
  */
 prime_err_t prime_hash_one_go(prime_hdl_t service_hdl,
 			      hash_one_go_args_t *args)
@@ -98,6 +108,38 @@ prime_err_t prime_hash_one_go(prime_hdl_t service_hdl,
 	if (err) {
 		printf("%s: prime_process_ops failed (%d)\n", __func__, err);
 		return PRIME_ERROR;
+	}
+
+	/*
+	 * prime_process_ops() also returns 0 for an op it did not submit;
+	 * why is only visible in op_status.
+	 */
+	switch (op.op_status) {
+	case CRYPTO_OP_COMPLETED:
+		break;
+	case CRYPTO_OP_FIFO_FULL:
+		printf("%s: engine FIFO full\n", __func__);
+		return PRIME_ERR_BUSY;
+	case CRYPTO_OP_INVALID_ALGO:
+	case CRYPTO_OP_MSG_BUILD_FAILED:
+		printf("%s: operation not built (op_status %u)\n",
+		       __func__, op.op_status);
+		return PRIME_ERR_INVALID_PARAM;
+	default:
+		printf("%s: operation not completed (op_status %u)\n",
+		       __func__, op.op_status);
+		return PRIME_ERROR;
+	}
+
+	/* Drop any cached copy so the status the FCE wrote is read */
+	data_cache_clean((uint8_t *)op.crypto_status.virt_addr,
+			 sizeof(status_buf_t), CACHE_CLEAN_INVALIDATE);
+
+	if (op.crypto_status.virt_addr->status_code != REQ_SUCCESS) {
+		printf("%s: FCE status 0x%x, error info 0x%x\n", __func__,
+		       op.crypto_status.virt_addr->status_code,
+		       op.crypto_status.virt_addr->error_info);
+		return PRIME_ERR_FW_STATUS;
 	}
 
 	return PRIME_ERR_NONE;
