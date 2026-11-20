@@ -225,7 +225,12 @@ int prime_hash_build(prime_service_t *hdl, crypto_op_args_t *op,
 			     1, &inbound_status_addr) < 0)
 		return CRYPTO_OP_MSG_BUILD_FAILED;
 
+	/* Update status code as success, FW will update this on error */
 	op->crypto_status.virt_addr->status_code = REQ_SUCCESS;
+	op->crypto_status.virt_addr->error_info = 0x00;
+
+	data_cache_clean((uint8_t *)op->crypto_status.virt_addr,
+			 sizeof(status_buf_t), CACHE_CLEAN_INVALIDATE);
 
 	/*
 	 * Build FCE flags word (W2):
