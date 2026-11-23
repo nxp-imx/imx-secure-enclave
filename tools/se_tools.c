@@ -186,8 +186,15 @@ int print_hsm_get_event(op_get_event_msg_args_t *hsm_get_event_args)
 	uint8_t rsp_code;
 	hsm_event_report_info_t *hsm_event_report_list =
 				hsm_get_event_args->hsm_event_report_list;
+	uint16_t print_count = hsm_get_event_args->num_event_report;
 
-	for (i = 0; i < hsm_get_event_args->num_event_report; i++) {
+	if (print_count > MAX_NUM_EVENT_REPORT) {
+		print_count = MAX_NUM_EVENT_REPORT;
+		printf("%u events reported, first %u shown\n",
+		       hsm_get_event_args->num_event_report, print_count);
+	}
+
+	for (i = 0; i < print_count; i++) {
 		printf("\nEvent#%d:", i + 1);
 
 		printf("\n\tCommand ID\t: 0x%02x",
