@@ -409,7 +409,8 @@ static uint32_t get_normalized_soc_id(uint32_t get_info_soc_id)
 void se_get_soc_info(uint32_t session_hdl,
 		     uint16_t *soc_id,
 		     uint16_t *soc_rev,
-		     uint8_t *board_type)
+		     uint8_t *board_type,
+		     uint8_t *srk_revoke_bitmap)
 {
 #ifdef PSA_COMPLIANT
 	hsm_err_t err;
@@ -433,6 +434,8 @@ void se_get_soc_info(uint32_t session_hdl,
 
 	*soc_id = get_normalized_soc_id(dev_getinfo_args.soc_id);
 	*soc_rev = dev_getinfo_args.soc_rev;
+	if (srk_revoke_bitmap)
+		*srk_revoke_bitmap = dev_getinfo_args.oem_srk_revoke_status;
 
 	if (dev_getinfo_args.uid)
 		plat_os_abs_free(dev_getinfo_args.uid);
