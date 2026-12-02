@@ -3,7 +3,7 @@
  * Copyright 2023-2024 NXP
  */
 
-#ifndef SAB_DATA_STORAG_H
+#ifndef SAB_DATA_STORAGE_H
 #define SAB_DATA_STORAGE_H
 
 #include "sab_msg_def.h"
