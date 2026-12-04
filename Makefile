@@ -108,7 +108,7 @@ build_tools: $(all_tools) $(NVM_DAEMON)
 build_libs: $(all_libs) $(NVM_DAEMON)
 build_all: $(all_libs) $(all_tests) $(NVM_DAEMON)
 
-.PHONY: all clean
+.PHONY: all clean install-libs
 
 %.o: %.c
 	@echo "  HOSTCC  $<"
@@ -307,8 +307,8 @@ prime_doc: include/prime/prime.h
 	cp doc/latex/refman.pdf doc/prime_api_document.pdf
 	rm -rf doc/latex/
 
-install: libs tools
-	mkdir -p $(DESTDIR)$(LIBDIR) $(DESTDIR)$(INCLUDEDIR)
+define install_library_files
+	mkdir -p $(DESTDIR)$(LIBDIR)
 	$(foreach i, $(filter-out $(HSM_LIB_NAME), $(LIB_NAMES)),\
 		ln -s -f $(i).$(SO_EXT) $(i).so.$(MAJOR_VER); \
 		ln -s -f $(i).so.$(MAJOR_VER) $(i).so; \
@@ -317,6 +317,13 @@ install: libs tools
 		ln -s -f $(HSM_LIB) $(HSM_LIB_MAJOR); \
 		ln -s -f $(HSM_LIB_MAJOR) $(HSM_LIB_NAME).so; \
 		cp -av --no-preserve=ownership "$(HSM_LIB)" "$(HSM_LIB_MAJOR)" "$(HSM_LIB_NAME).so" $(DESTDIR)$(LIBDIR);)
+endef
+
+install-libs: libs
+	$(install_library_files)
+
+install: libs tools
+	$(install_library_files)
 	mkdir -p $(DESTDIR)$(BINDIR)
 	$(prepare_seco_stage_files)
 	$(EXPORT_SE_TOOL)
@@ -329,7 +336,10 @@ endif
 	$(EXPORT_NVMD_CONF_FILE)
 	mkdir -p $(DESTDIR)$(TARGET_README_DIR)
 	cp README $(DESTDIR)$(TARGET_README_DIR)
+ifneq ($(strip $(INCLUDE_HEADERS_CP)),)
+	mkdir -p $(DESTDIR)$(INCLUDEDIR)
 	$(INCLUDE_HEADERS_CP)
+endif
 	$(prepare_v2x_stage_files)
 	$(EXPORT_V2X_NVM_DAEMON)
 	$(EXPORT_V2X_SHE_SYSTEMD_NVM_SERVICE)
